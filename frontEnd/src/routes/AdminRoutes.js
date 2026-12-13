@@ -7,7 +7,7 @@ import ReportDashboard from "../pages/Admin/ReportDashboard/ReportDashboard";
 import ChatManagement from "../pages/Admin/ChatManagementPage/ChatManagement";
 import StickerManagement from "../pages/StickerManagementPage/StickerManagement";
 import StickerPackDetailPage from "../pages/StickerPackDetailPage/StickerPackDetailPage";
-
+import EmojiManagement from "../pages/Admin/EmojiManagementPage/EmojiManagementPage";
 function AdminPage() {
     const currentUser = useSelector((state) => state.user.user);
 
@@ -31,6 +31,7 @@ function AdminPage() {
                     <Route path="/chat" element={<ChatManagement />} />
                     <Route path="/stickers" element={<StickerManagement />} />
                     <Route path="/stickers/:packId" element={<StickerPackDetailPage isAdmin />} />
+                    <Route path="/emojis" element={<EmojiManagement />} />
                 </Routes>
             </div>
         </div>

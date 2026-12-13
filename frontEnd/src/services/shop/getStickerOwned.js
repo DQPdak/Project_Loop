@@ -1,6 +1,6 @@
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3001/api"
 
-exports.getStickerOwned = async () => {
+export const getStickerOwned = async () => {
     try {
         const token = localStorage.getItem("token");
         const res = await fetch(`${API_URL}/shop/my-sticker`,{

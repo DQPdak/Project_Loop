@@ -21,6 +21,7 @@ const SessionRoute = require("./routes/Session.Routes");
 const NotificationRoute = require("./routes/Notification.Routes");
 const AdminRoute = require("./routes/Admin.Routes");
 const ShopRoute = require("./routes/Shop.Routes");
+const EmojisRoute = require("./routes/Emoji.Routes")
 const http = require("http"); // thêm http
 const { initSocket } = require("./config/socker"); // sửa đường dẫn nếu cần
 const { getIO, getOnlineUsers } = require("./config/socker");
@@ -61,5 +62,6 @@ app.use("/api/session", SessionRoute);
 app.use("/api/notification", NotificationRoute);
 app.use("/api/admin", AdminRoute);
 app.use("/api/shop", ShopRoute);
+app.use("/api/emojis",EmojisRoute)
 // Xuất io & onlineUsers để các controller (removeFriend, sendRequest, …) dùng
 module.exports = { getIO, getOnlineUsers };
