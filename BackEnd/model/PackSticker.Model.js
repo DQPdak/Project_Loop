@@ -39,6 +39,14 @@ const PackStickers = new mongoose.Schema({
         type: Boolean,
         default: true,
     },
+    isDeleted: {
+        type: Boolean,
+        default: true,
+    },
+    deletedAt: {
+        type: Date,
+        default: null,
+    }
 },
     { timestamps: true }
 )

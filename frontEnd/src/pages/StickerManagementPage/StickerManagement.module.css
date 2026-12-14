@@ -24,6 +24,29 @@
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
   text-align: center;
   cursor: pointer;
+  position: relative;
+}
+
+.editIconBtn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: #f3f0ff;
+  color: #6b3df5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.15s;
+}
+
+.editIconBtn:hover {
+  background: #e2d9ff;
+  transform: scale(1.08);
 }
 
 .image {
@@ -46,4 +69,95 @@
   margin-top: 8px;
   font-weight: 700;
   color: #8a64ff;
+}
+
+.filterBar {
+  display: flex;
+  gap: 10px;
+}
+
+.tabBtn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #dddddd;
+  background: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tabActive {
+  background: #8a64ff;
+  color: #ffffff;
+  border-color: #8a64ff;
+}
+
+.cardDeleted {
+  opacity: 0.72;
+  border: 1px dashed #e53935;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.deleteBtn {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: none;
+  background: #ffebee;
+  color: #d32f2f;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.restoreBtn {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: none;
+  background: #e8f5e9;
+  color: #2e7d32;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.editForm {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+}
+
+.editInput {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #dddddd;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.saveBtn {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: none;
+  background: #8a64ff;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancelBtn {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: none;
+  background: #eeeeee;
+  color: #333333;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
 }

@@ -12,8 +12,8 @@ exports.getStickerByPackId = async (req, res) => {
             });
         }
 
-        const stickers = await Sticker.find({ packStickerId: packId }).sort({ createdAt: -1 });
-        
+        const stickers = await Sticker.find({ packStickerId: packId, isDeleted: { $ne: true } }).sort({ createdAt: -1 });
+
         return res.status(200).json({
             success: true,
             stickers,

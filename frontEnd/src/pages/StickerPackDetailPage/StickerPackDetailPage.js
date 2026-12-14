@@ -7,8 +7,11 @@ import { getStickerByPackId } from "../../services/shop/getStickerByPackId";
 import { buySticker } from "../../services/shop/buySticker";
 import { useToast } from "../../context/ToastContext";
 import { setUser } from "../../redux/userSlice";
+import { updateSticker } from "../../services/shop/updateSticker"
+import { softDeleteSticker } from "../../services/shop/softDeleteSticker";
+import { restoreSticker } from "../../services/shop/restoreSticker";
 import Loading from "../../component/Loading/Loading";
-
+import { Pencil } from "lucide-react";
 const cx = classNames.bind(styles);
 
 function StickerPackDetailPage({ isAdmin = false }) {
@@ -26,6 +29,39 @@ function StickerPackDetailPage({ isAdmin = false }) {
     const [loading, setLoading] = useState(true);
     const [buying, setBuying] = useState(false);
     const [error, setError] = useState("");
+
+    const [editingStickerId, setEditingStickerId] = useState(null);
+    const [stickerNameInput, setStickerNameInput] = useState("");
+
+    const handleSaveStickerName = async (stickerId) => {
+        const res = await updateSticker(stickerId, { name: stickerNameInput });
+        if (res.success) {
+            toast.success(res.message);
+            setStickers((prev) =>
+                prev.map((s) => (s._id === stickerId ? { ...s, ...res.sticker } : s))
+            );
+            setEditingStickerId(null);
+        } else {
+            toast.error(res.message || "Cập nhật thất bại");
+        }
+    };
+
+    const handleToggleStickerDelete = async (sticker) => {
+        const res = sticker.isDeleted
+            ? await restoreSticker(sticker._id)
+            : await softDeleteSticker(sticker._id);
+
+        if (res.success) {
+            toast.success(res.message);
+            setStickers((prev) =>
+                prev.map((s) =>
+                    s._id === sticker._id ? { ...s, isDeleted: !sticker.isDeleted } : s
+                )
+            );
+        } else {
+            toast.error(res.message || "Thao tác thất bại");
+        }
+    };
 
     useEffect(() => {
         let isMounted = true;
@@ -170,16 +206,58 @@ function StickerPackDetailPage({ isAdmin = false }) {
                 <p className={cx("emptyText")}>Bộ này chưa có sticker nào.</p>
             ) : (
                 <div className={cx("grid")}>
-                    {stickers.map((s) => (
-                        <div key={s._id} className={cx("card")}>
-                            <img
-                                src={s.imageUrl}
-                                alt={s.name}
-                                className={cx("stickerImg")}
-                            />
-                            <span className={cx("stickerName")}>{s.name}</span>
-                        </div>
-                    ))}
+                    {stickers.map((s) => {
+                        const isEditing = editingStickerId === s._id;
+                        return (
+                            <div
+                                key={s._id}
+                                className={cx("card")}
+                                style={s.isDeleted ? { opacity: 0.55, border: "1px dashed #ef4444" } : undefined}
+                            >
+                                {isAdmin && !isEditing && (
+                                    <button
+                                        type="button"
+                                        title="Sửa tên sticker"
+                                        onClick={() => {
+                                            setEditingStickerId(s._id);
+                                            setStickerNameInput(s.name);
+                                        }}
+                                        className={cx("editIconBtn")}
+                                    >
+                                        <Pencil size={14} />
+                                    </button>
+                                )}
+                                <img src={s.imageUrl} alt={s.name} className={cx("stickerImg")} />
+
+                                {isAdmin && isEditing ? (
+                                    <div style={{ display: "grid", gap: "6px", width: "100%", marginTop: "8px" }}>
+                                        <input
+                                            type="text"
+                                            maxLength={50}
+                                            value={stickerNameInput}
+                                            onChange={(e) => setStickerNameInput(e.target.value)}
+                                            style={{ padding: "4px 6px", fontSize: "12px", borderRadius: "6px", border: "1px solid #ddd" }}
+                                        />
+                                        <div style={{ display: "flex", gap: "6px", justifyContent: "center" }}>
+                                            <button className={cx("saveBtn")} type="button" onClick={() => handleSaveStickerName(s._id)}>Lưu</button>
+                                            <button className={cx("cancelBtn")} type="button" onClick={() => setEditingStickerId(null)}>Hủy</button>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <span className={cx("stickerName")}>{s.name}</span>
+                                        {isAdmin && (
+                                            <div className={cx(s.isDeleted ? "restoreBtn" : "deleteBtn")}>
+                                                <button type="button" onClick={() => handleToggleStickerDelete(s)}>
+                                                    {s.isDeleted ? "Hoàn tác" : "Xóa"}
+                                                </button>
+                                            </div>
+                                        )}
+                                    </>
+                                )}
+                            </div>
+                        );
+                    })}
                 </div>
             )}
         </div>

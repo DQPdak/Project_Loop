@@ -8,6 +8,14 @@ const StickerSchema = new mongoose.Schema(
             type: mongoose.Schema.Types.ObjectId,
             ref: "PackSticker",
             default: null
+        },
+        isDeleted: {
+            type: Boolean,
+            default: true,
+        },
+        deletedAt: {
+            type: Date,
+            default: null,
         }
     },
     { timestamps: true }
