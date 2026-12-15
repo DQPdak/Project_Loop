@@ -53,6 +53,9 @@ function StickerPackDetailPage({ isAdmin = false }) {
 
         if (res.success) {
             toast.success(res.message);
+            if (!sticker.isDeleted && editingStickerId === sticker._id) {
+                setEditingStickerId(null);
+            }
             setStickers((prev) =>
                 prev.map((s) =>
                     s._id === sticker._id ? { ...s, isDeleted: !sticker.isDeleted } : s
@@ -214,7 +217,7 @@ function StickerPackDetailPage({ isAdmin = false }) {
                                 className={cx("card")}
                                 style={s.isDeleted ? { opacity: 0.55, border: "1px dashed #ef4444" } : undefined}
                             >
-                                {isAdmin && !isEditing && (
+                                {isAdmin && !isEditing && !s.isDeleted && !packInfo?.isDeleted && (
                                     <button
                                         type="button"
                                         title="Sửa tên sticker"

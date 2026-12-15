@@ -33,7 +33,7 @@ exports.updateSticker = async (req, res) => {
             return res.status(400).json({ success: false, message: "Không có dữ liệu cần cập nhật" });
         }
 
-        const updatedSticker = await Sticker.findByIdAndUpdate(id, { $set: updates }, { new: true });
+        const updatedSticker = await Sticker.findOneAndUpdate({ _id: id, isDeleted: { $ne: true } }, { $set: updates }, { new: true });
         if (!updatedSticker) {
             return res.status(404).json({ success: false, message: "Không tìm thấy sticker" });
         }

@@ -79,6 +79,9 @@ function StickerManagement() {
 
         if (res.success) {
             toast.success(res.message);
+            if (!pack.isDeleted && editingId === pack._id) {
+                setEditingId(null);
+            }
             setPacks((prev) =>
                 prev.map((p) => (p._id === pack._id ? { ...p, isDeleted: !pack.isDeleted } : p))
             );
@@ -205,7 +208,7 @@ function StickerManagement() {
                                             <div className={cx("price")}>{pack.price} Ngân khố</div>
 
                                             <div className={cx("actions")}>
-                                                {!isEditing && (
+                                                {!pack.isDeleted && !isEditing && (
                                                     <button
                                                         type="button"
                                                         title="Sửa bộ sticker"

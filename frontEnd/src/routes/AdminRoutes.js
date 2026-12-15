@@ -8,7 +8,7 @@ import ChatManagement from "../pages/Admin/ChatManagementPage/ChatManagement";
 import StickerManagement from "../pages/StickerManagementPage/StickerManagement";
 import StickerPackDetailPage from "../pages/StickerPackDetailPage/StickerPackDetailPage";
 import EmojiManagement from "../pages/Admin/EmojiManagementPage/EmojiManagementPage";
-function AdminPage() {
+function AdminRoutes() {
     const currentUser = useSelector((state) => state.user.user);
 
     if (!currentUser) return <Navigate to="/" />;
@@ -20,10 +20,8 @@ function AdminPage() {
 
             <div style={{ padding: "30px", maxWidth: "1200px", margin: "0 auto" }}>
                 <Routes>
-                    {/* Route mặc định của Admin */}
-                    <Route path="/" element={
-                        <UserManagement />
-                    } />
+                    {/* Route mặc định của Admin: tự động chuyển hướng sang /admin/accounts */}
+                    <Route path="/" element={<Navigate to="/admin/accounts" replace />} />
 
                     {/* Các component này bạn sẽ tạo tương ứng với quyền hạn */}
                     <Route path="/reports" element={<ReportDashboard />} />
@@ -38,4 +36,4 @@ function AdminPage() {
     );
 }
 
-export default AdminPage;
+export default AdminRoutes;

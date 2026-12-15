@@ -46,7 +46,7 @@ exports.updateEmoji = async (req, res) => {
             return res.status(400).json({ success: false, message: "Không có dữ liệu cần cập nhật" });
         }
 
-        const updatedEmoji = await Emoji.findByIdAndUpdate(id, { $set: updates }, { new: true });
+        const updatedEmoji = await Emoji.findOneAndUpdate({ _id: id, isDeleted: { $ne: true } }, { $set: updates }, { new: true });
         if (!updatedEmoji) {
             return res.status(404).json({ success: false, message: "Không tìm thấy emoji" });
         }

@@ -35,19 +35,19 @@ function AdminHeader() {
                 </NavLink>
 
                 <NavLink
-                    to="/admin/accounts"
-                    className={({ isActive }) => cx("nav-item", { active: isActive })}
-                >
-                    <Users size={18} />
-                    <span>Tài khoản</span>
-                </NavLink>
-
-                <NavLink
                     to="/admin/chat"
                     className={({ isActive }) => cx("nav-item", { active: isActive })}
                 >
                     <MessageSquare size={18} />
                     <span>Tin nhắn</span>
+                </NavLink>
+
+                <NavLink
+                    to="/admin/accounts"
+                    className={({ isActive }) => cx("nav-item", { active: isActive })}
+                >
+                    <Users size={18} />
+                    <span>Tài khoản</span>
                 </NavLink>
 
                 <NavLink

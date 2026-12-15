@@ -56,7 +56,7 @@ exports.updateStickerPack = async (req, res) => {
             return res.status(400).json({ success: false, message: "Không có dữ liệu cần cập nhật" });
         }
 
-        const updatedPack = await PackSticker.findByIdAndUpdate(packId, { $set: updates }, { new: true });
+        const updatedPack = await PackSticker.findOneAndUpdate({ _id: packId, isDeleted: { $ne: true } }, { $set: updates }, { new: true });
         if (!updatedPack) {
             return res.status(404).json({ success: false, message: "Không tìm thấy bộ sticker" });
         }
