@@ -7,26 +7,6 @@
     margin: 0;
 }
 
-.filterBar {
-    display: flex;
-    gap: 10px;
-}
-
-.tabBtn {
-    padding: 8px 16px;
-    border-radius: 8px;
-    border: 1px solid #dddddd;
-    background: #ffffff;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.tabActive {
-    background: #8a64ff;
-    color: #ffffff;
-    border-color: #8a64ff;
-}
-
 .packList {
     display: grid;
     gap: 16px;
@@ -79,6 +59,31 @@
     color: #666666;
 }
 
+.packActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.editBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: none;
+    background: #f3f0ff;
+    color: #6b3df5;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.editBtn:hover {
+    background: #e2d9ff;
+}
+
 .deleteBtn {
     padding: 6px 12px;
     border-radius: 6px;
@@ -106,13 +111,36 @@
 }
 
 .emojiCard {
+    position: relative;
     border: 1px solid #eeeeee;
     border-radius: 8px;
-    padding: 10px;
+    padding: 12px 10px 10px;
     text-align: center;
     display: grid;
     gap: 6px;
     justify-items: center;
+}
+
+.editIconBtn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: #f3f0ff;
+    color: #6b3df5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.15s;
+}
+
+.editIconBtn:hover {
+    background: #e2d9ff;
+    transform: scale(1.08);
 }
 
 .emojiCardDeleted {

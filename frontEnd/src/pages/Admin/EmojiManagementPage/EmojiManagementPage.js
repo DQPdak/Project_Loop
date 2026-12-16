@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from "react";
 import classNames from "classnames/bind";
 import styles from "./EmojiManagement.module.css";
-import EmojiUploadForm from "../../../component/Emojis/EmojiUploadForm";
+import EmojiUploadForm from "../../../component/Emojis/EmojiUploadForm/EmojiUploadForm";
+import EditEmojiPackModal from "../../../component/Emojis/EditEmojiPackModal/EditEmojiPackModal";
+import EditEmojiModal from "../../../component/Emojis/EditEmojiModal/EditEmojiModal";
+import EmojiPackCard from "../../../component/Emojis/EmojiPackCard/EmojiPackCard";
+import PackFilterTabs from "../../../component/common/PackFilterTabs/PackFilterTabs";
 import { getAdminEmojis } from "../../../services/emoji/getAdminEmojis";
 import { softDeleteEmoji } from "../../../services/emoji/softDeleteEmoji";
 import { restoreEmoji } from "../../../services/emoji/restoreEmoji";
@@ -12,10 +16,17 @@ import { useToast } from "../../../context/ToastContext";
 
 const cx = classNames.bind(styles);
 
+const FILTER_TABS = [
+    { key: "active", label: "Đang hoạt động" },
+    { key: "deleted", label: "Thùng rác (Đã xóa)" },
+];
+
 function EmojiManagement() {
     const [packs, setPacks] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [filterTab, setFilterTab] = useState("active"); // "active" | "deleted"
+    const [filterTab, setFilterTab] = useState("active");
+    const [editingPack, setEditingPack] = useState(null);
+    const [editingEmoji, setEditingEmoji] = useState(null);
     const toast = useToast();
 
     const fetchPacks = async () => {
@@ -38,20 +49,45 @@ function EmojiManagement() {
         setPacks((prev) => [newPack, ...prev]);
     };
 
+    const handlePackUpdated = (updatedPack) => {
+        invalidateEmojiCache();
+        setPacks((prev) =>
+            prev.map((p) =>
+                p._id === updatedPack._id ? { ...p, ...updatedPack, emojis: p.emojis } : p
+            )
+        );
+    };
+
+    const handleEmojiUpdated = (packId, updatedEmoji) => {
+        invalidateEmojiCache();
+        setPacks((prev) =>
+            prev.map((p) =>
+                p._id !== packId
+                    ? p
+                    : {
+                        ...p,
+                        emojis: (p.emojis || []).map((e) =>
+                            e._id === updatedEmoji._id ? { ...e, ...updatedEmoji } : e
+                        ),
+                    }
+            )
+        );
+    };
+
     const handleTogglePack = async (pack) => {
         const res = pack.isDeleted
             ? await restoreEmojiPack(pack._id)
             : await softDeleteEmojiPack(pack._id);
 
-        if (res?.success) {
-            toast.success(res.message);
-            invalidateEmojiCache();
-            setPacks((prev) =>
-                prev.map((p) => (p._id === pack._id ? { ...p, isDeleted: !pack.isDeleted } : p))
-            );
-        } else {
+        if (!res?.success) {
             toast.error(res?.message || "Thao tác thất bại");
+            return;
         }
+        toast.success(res.message);
+        invalidateEmojiCache();
+        setPacks((prev) =>
+            prev.map((p) => (p._id === pack._id ? { ...p, isDeleted: !pack.isDeleted } : p))
+        );
     };
 
     const handleToggleEmoji = async (packId, emoji) => {
@@ -59,32 +95,31 @@ function EmojiManagement() {
             ? await restoreEmoji(emoji._id)
             : await softDeleteEmoji(emoji._id);
 
-        if (res?.success) {
-            toast.success(res.message);
-            invalidateEmojiCache();
-            setPacks((prev) =>
-                prev.map((p) => {
-                    if (p._id !== packId) return p;
-                    return {
+        if (!res?.success) {
+            toast.error(res?.message || "Thao tác thất bại");
+            return;
+        }
+        toast.success(res.message);
+        invalidateEmojiCache();
+        setPacks((prev) =>
+            prev.map((p) =>
+                p._id !== packId
+                    ? p
+                    : {
                         ...p,
                         emojis: (p.emojis || []).map((e) =>
                             e._id === emoji._id ? { ...e, isDeleted: !emoji.isDeleted } : e
                         ),
-                    };
-                })
-            );
-        } else {
-            toast.error(res?.message || "Thao tác thất bại");
-        }
+                    }
+            )
+        );
     };
 
-    // Lọc theo tab: Đang hoạt động hoặc Thùng rác (gói bị xóa hoặc gói có emoji bị xóa)
-    const displayedPacks = packs.filter((pack) => {
-        if (filterTab === "deleted") {
-            return pack.isDeleted || (pack.emojis || []).some((e) => e.isDeleted);
-        }
-        return !pack.isDeleted;
-    });
+    const displayedPacks = packs.filter((pack) =>
+        filterTab === "deleted"
+            ? pack.isDeleted || (pack.emojis || []).some((e) => e.isDeleted)
+            : !pack.isDeleted
+    );
 
     return (
         <div className={cx("page")}>
@@ -92,22 +127,11 @@ function EmojiManagement() {
 
             <EmojiUploadForm onCreated={handleCreated} />
 
-            <div className={cx("filterBar")}>
-                <button
-                    type="button"
-                    onClick={() => setFilterTab("active")}
-                    className={cx("tabBtn", { tabActive: filterTab === "active" })}
-                >
-                    Đang hoạt động
-                </button>
-                <button
-                    type="button"
-                    onClick={() => setFilterTab("deleted")}
-                    className={cx("tabBtn", { tabActive: filterTab === "deleted" })}
-                >
-                    Thùng rác (Đã xóa)
-                </button>
-            </div>
+            <PackFilterTabs
+                tabs={FILTER_TABS}
+                activeTab={filterTab}
+                onChange={setFilterTab}
+            />
 
             {loading ? (
                 <p>Đang tải...</p>
@@ -119,60 +143,39 @@ function EmojiManagement() {
                 </p>
             ) : (
                 <div className={cx("packList")}>
-                    {displayedPacks.map((pack) => {
-                        const visibleEmojis = (pack.emojis || []).filter((e) =>
-                            filterTab === "deleted" ? pack.isDeleted || e.isDeleted : !e.isDeleted
-                        );
-
-                        return (
-                            <div
-                                key={pack._id}
-                                className={cx("packCard", { packDeleted: pack.isDeleted })}
-                            >
-                                <div className={cx("packHeader")}>
-                                    <div className={cx("packInfo")}>
-                                        <img src={pack.coverImage} alt={pack.name} className={cx("packCover")} />
-                                        <div>
-                                            <h3 className={cx("packTitle")}>{pack.name}</h3>
-                                            <p className={cx("packMeta")}>
-                                                {(pack.emojis || []).length} biểu tượng •{" "}
-                                                {pack.description || "Không có mô tả"}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => handleTogglePack(pack)}
-                                        className={cx(pack.isDeleted ? "restoreBtn" : "deleteBtn")}
-                                    >
-                                        {pack.isDeleted ? "↺ Hoàn tác gói" : "🗑 Xóa gói"}
-                                    </button>
-                                </div>
-
-                                <div className={cx("emojiGrid")}>
-                                    {visibleEmojis.map((emoji) => (
-                                        <div
-                                            key={emoji._id}
-                                            className={cx("emojiCard", { emojiCardDeleted: emoji.isDeleted })}
-                                        >
-                                            <img src={emoji.imageUrl} alt={emoji.name} className={cx("emojiImg")} />
-                                            <span className={cx("emojiName")}>{emoji.name}</span>
-                                            <span className={cx("emojiCode")}>[{emoji.code}]</span>
-                                            <button
-                                                type="button"
-                                                onClick={() => handleToggleEmoji(pack._id, emoji)}
-                                                className={cx(emoji.isDeleted ? "restoreBtn" : "deleteBtn")}
-                                            >
-                                                {emoji.isDeleted ? "Hoàn tác" : "Xóa"}
-                                            </button>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        );
-                    })}
+                    {displayedPacks.map((pack) => (
+                        <EmojiPackCard
+                            key={pack._id}
+                            pack={pack}
+                            filterTab={filterTab}
+                            onEditPack={setEditingPack}
+                            onTogglePack={handleTogglePack}
+                            onEditEmoji={(packId, emoji) => setEditingEmoji({ packId, emoji })}
+                            onToggleEmoji={handleToggleEmoji}
+                        />
+                    ))}
                 </div>
+            )}
+
+            {editingPack && (
+                <EditEmojiPackModal
+                    key={editingPack._id}
+                    pack={editingPack}
+                    onClose={() => setEditingPack(null)}
+                    onUpdated={handlePackUpdated}
+                    toast={toast}
+                />
+            )}
+
+            {editingEmoji && (
+                <EditEmojiModal
+                    key={editingEmoji.emoji._id}
+                    emoji={editingEmoji.emoji}
+                    packId={editingEmoji.packId}
+                    onClose={() => setEditingEmoji(null)}
+                    onUpdated={handleEmojiUpdated}
+                    toast={toast}
+                />
             )}
         </div>
     );

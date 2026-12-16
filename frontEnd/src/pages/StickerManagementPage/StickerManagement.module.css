@@ -7,10 +7,6 @@
   margin: 0;
 }
 
-.subHeading {
-  margin: 0 0 12px 0;
-}
-
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -71,26 +67,6 @@
   color: #8a64ff;
 }
 
-.filterBar {
-  display: flex;
-  gap: 10px;
-}
-
-.tabBtn {
-  padding: 8px 16px;
-  border-radius: 8px;
-  border: 1px solid #dddddd;
-  background: #ffffff;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.tabActive {
-  background: #8a64ff;
-  color: #ffffff;
-  border-color: #8a64ff;
-}
-
 .cardDeleted {
   opacity: 0.72;
   border: 1px dashed #e53935;
@@ -120,43 +96,6 @@
   border: none;
   background: #e8f5e9;
   color: #2e7d32;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.editForm {
-  display: grid;
-  gap: 8px;
-  text-align: left;
-}
-
-.editInput {
-  width: 100%;
-  padding: 6px 8px;
-  border-radius: 6px;
-  border: 1px solid #dddddd;
-  font-size: 13px;
-  box-sizing: border-box;
-}
-
-.saveBtn {
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: none;
-  background: #8a64ff;
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.cancelBtn {
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: none;
-  background: #eeeeee;
-  color: #333333;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;

@@ -5,13 +5,15 @@ import classNames from "classnames/bind";
 import styles from "./StickerPackDetailPage.module.css";
 import { getStickerByPackId } from "../../services/shop/getStickerByPackId";
 import { buySticker } from "../../services/shop/buySticker";
-import { useToast } from "../../context/ToastContext";
-import { setUser } from "../../redux/userSlice";
-import { updateSticker } from "../../services/shop/updateSticker"
 import { softDeleteSticker } from "../../services/shop/softDeleteSticker";
 import { restoreSticker } from "../../services/shop/restoreSticker";
+import { useToast } from "../../context/ToastContext";
+import { setUser } from "../../redux/userSlice";
+import EditStickerModal from "../../component/Stickers/EditStickerModals/EditStickerModals";
+import StickerPackHeader from "../../component/Stickers/StickerPackHeader/StickerPackHeader";
+import StickerCard from "../../component/Stickers/StickerCard/StickerCard";
 import Loading from "../../component/Loading/Loading";
-import { Pencil } from "lucide-react";
+
 const cx = classNames.bind(styles);
 
 function StickerPackDetailPage({ isAdmin = false }) {
@@ -29,42 +31,7 @@ function StickerPackDetailPage({ isAdmin = false }) {
     const [loading, setLoading] = useState(true);
     const [buying, setBuying] = useState(false);
     const [error, setError] = useState("");
-
-    const [editingStickerId, setEditingStickerId] = useState(null);
-    const [stickerNameInput, setStickerNameInput] = useState("");
-
-    const handleSaveStickerName = async (stickerId) => {
-        const res = await updateSticker(stickerId, { name: stickerNameInput });
-        if (res.success) {
-            toast.success(res.message);
-            setStickers((prev) =>
-                prev.map((s) => (s._id === stickerId ? { ...s, ...res.sticker } : s))
-            );
-            setEditingStickerId(null);
-        } else {
-            toast.error(res.message || "Cập nhật thất bại");
-        }
-    };
-
-    const handleToggleStickerDelete = async (sticker) => {
-        const res = sticker.isDeleted
-            ? await restoreSticker(sticker._id)
-            : await softDeleteSticker(sticker._id);
-
-        if (res.success) {
-            toast.success(res.message);
-            if (!sticker.isDeleted && editingStickerId === sticker._id) {
-                setEditingStickerId(null);
-            }
-            setStickers((prev) =>
-                prev.map((s) =>
-                    s._id === sticker._id ? { ...s, isDeleted: !sticker.isDeleted } : s
-                )
-            );
-        } else {
-            toast.error(res.message || "Thao tác thất bại");
-        }
-    };
+    const [editingSticker, setEditingSticker] = useState(null);
 
     useEffect(() => {
         let isMounted = true;
@@ -86,18 +53,39 @@ function StickerPackDetailPage({ isAdmin = false }) {
             setLoading(false);
         };
 
-        if (packId) {
-            fetchStickers();
-        }
+        if (packId) fetchStickers();
 
         return () => {
             isMounted = false;
         };
     }, [packId]);
 
+    const handleStickerUpdated = (updatedSticker) => {
+        setStickers((prev) =>
+            prev.map((s) => (s._id === updatedSticker._id ? { ...s, ...updatedSticker } : s))
+        );
+    };
+
+    const handleToggleStickerDelete = async (sticker) => {
+        const res = sticker.isDeleted
+            ? await restoreSticker(sticker._id)
+            : await softDeleteSticker(sticker._id);
+
+        if (!res.success) {
+            toast.error(res.message || "Thao tác thất bại");
+            return;
+        }
+        toast.success(res.message);
+        if (!sticker.isDeleted && editingSticker?._id === sticker._id) {
+            setEditingSticker(null);
+        }
+        setStickers((prev) =>
+            prev.map((s) => (s._id === sticker._id ? { ...s, isDeleted: !sticker.isDeleted } : s))
+        );
+    };
+
     const handleBuy = async () => {
         if (!packInfo) return;
-
         if (currentCoins < packInfo.price) {
             toast.error("Ngân khố của bạn không đủ để mua bộ sticker này!");
             return;
@@ -107,18 +95,18 @@ function StickerPackDetailPage({ isAdmin = false }) {
         const res = await buySticker(packInfo._id || packId);
         setBuying(false);
 
-        if (res.success) {
-            toast.success("Mua Bộ Sticker thành công!");
-            setPackInfo((prev) => (prev ? { ...prev, isOwned: true } : prev));
-            dispatch(
-                setUser({
-                    user: { ...user, coins: res.coins },
-                    token: token || localStorage.getItem("token"),
-                })
-            );
-        } else {
+        if (!res.success) {
             toast.error(res.message || "Lỗi khi mua hàng");
+            return;
         }
+        toast.success("Mua Bộ Sticker thành công!");
+        setPackInfo((prev) => (prev ? { ...prev, isOwned: true } : prev));
+        dispatch(
+            setUser({
+                user: { ...user, coins: res.coins },
+                token: token || localStorage.getItem("token"),
+            })
+        );
     };
 
     return (
@@ -141,59 +129,14 @@ function StickerPackDetailPage({ isAdmin = false }) {
                 )}
             </div>
 
-            {packInfo && (
-                <div className={cx("packHeader")}>
-                    <div className={cx("packLeft")}>
-                        <img
-                            src={packInfo.coverImage}
-                            alt={packInfo.name}
-                            className={cx("cover")}
-                        />
-                        <div className={cx("packMeta")}>
-                            <h1 className={cx("title")}>{packInfo.name}</h1>
-                            <p className={cx("desc")}>
-                                {packInfo.description || "Bộ sticker đặc biệt"}
-                            </p>
-                            <div className={cx("stats")}>
-                                <span>{stickers.length} sticker</span>
-                                <span>•</span>
-                                <span>
-                                    {(packInfo.price ?? 0).toLocaleString()} 💰
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    {!isAdmin && (
-                        <div className={cx("packAction")}>
-                            {packInfo.isOwned ? (
-                                <button
-                                    type="button"
-                                    className={cx("buyBtn", "ownedBtn")}
-                                    disabled
-                                >
-                                    Đã sở hữu
-                                </button>
-                            ) : (
-                                <button
-                                    type="button"
-                                    className={cx("buyBtn")}
-                                    disabled={
-                                        buying || currentCoins < (packInfo.price ?? 0)
-                                    }
-                                    onClick={handleBuy}
-                                >
-                                    {buying ? (
-                                        <Loading size="small" />
-                                    ) : (
-                                        `Mua cả bộ (${(packInfo.price ?? 0).toLocaleString()} 💰)`
-                                    )}
-                                </button>
-                            )}
-                        </div>
-                    )}
-                </div>
-            )}
+            <StickerPackHeader
+                packInfo={packInfo}
+                stickerCount={stickers.length}
+                isAdmin={isAdmin}
+                buying={buying}
+                currentCoins={currentCoins}
+                onBuy={handleBuy}
+            />
 
             <h2 className={cx("sectionTitle")}>
                 Danh sách Sticker ({stickers.length})
@@ -209,59 +152,27 @@ function StickerPackDetailPage({ isAdmin = false }) {
                 <p className={cx("emptyText")}>Bộ này chưa có sticker nào.</p>
             ) : (
                 <div className={cx("grid")}>
-                    {stickers.map((s) => {
-                        const isEditing = editingStickerId === s._id;
-                        return (
-                            <div
-                                key={s._id}
-                                className={cx("card")}
-                                style={s.isDeleted ? { opacity: 0.55, border: "1px dashed #ef4444" } : undefined}
-                            >
-                                {isAdmin && !isEditing && !s.isDeleted && !packInfo?.isDeleted && (
-                                    <button
-                                        type="button"
-                                        title="Sửa tên sticker"
-                                        onClick={() => {
-                                            setEditingStickerId(s._id);
-                                            setStickerNameInput(s.name);
-                                        }}
-                                        className={cx("editIconBtn")}
-                                    >
-                                        <Pencil size={14} />
-                                    </button>
-                                )}
-                                <img src={s.imageUrl} alt={s.name} className={cx("stickerImg")} />
-
-                                {isAdmin && isEditing ? (
-                                    <div style={{ display: "grid", gap: "6px", width: "100%", marginTop: "8px" }}>
-                                        <input
-                                            type="text"
-                                            maxLength={50}
-                                            value={stickerNameInput}
-                                            onChange={(e) => setStickerNameInput(e.target.value)}
-                                            style={{ padding: "4px 6px", fontSize: "12px", borderRadius: "6px", border: "1px solid #ddd" }}
-                                        />
-                                        <div style={{ display: "flex", gap: "6px", justifyContent: "center" }}>
-                                            <button className={cx("saveBtn")} type="button" onClick={() => handleSaveStickerName(s._id)}>Lưu</button>
-                                            <button className={cx("cancelBtn")} type="button" onClick={() => setEditingStickerId(null)}>Hủy</button>
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <>
-                                        <span className={cx("stickerName")}>{s.name}</span>
-                                        {isAdmin && (
-                                            <div className={cx(s.isDeleted ? "restoreBtn" : "deleteBtn")}>
-                                                <button type="button" onClick={() => handleToggleStickerDelete(s)}>
-                                                    {s.isDeleted ? "Hoàn tác" : "Xóa"}
-                                                </button>
-                                            </div>
-                                        )}
-                                    </>
-                                )}
-                            </div>
-                        );
-                    })}
+                    {stickers.map((sticker) => (
+                        <StickerCard
+                            key={sticker._id}
+                            sticker={sticker}
+                            isAdmin={isAdmin}
+                            isPackDeleted={packInfo?.isDeleted}
+                            onEdit={setEditingSticker}
+                            onToggleDelete={handleToggleStickerDelete}
+                        />
+                    ))}
                 </div>
+            )}
+
+            {isAdmin && editingSticker && (
+                <EditStickerModal
+                    key={editingSticker._id}
+                    sticker={editingSticker}
+                    onClose={() => setEditingSticker(null)}
+                    onUpdated={handleStickerUpdated}
+                    toast={toast}
+                />
             )}
         </div>
     );

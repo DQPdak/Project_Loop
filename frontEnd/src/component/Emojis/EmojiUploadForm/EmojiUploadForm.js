@@ -1,7 +1,7 @@
 import React from "react";
 import classNames from "classnames/bind";
 import styles from "./EmojiUploadForm.module.css";
-import { useEmojiUpload, MAX_EMOJIS_PER_PACK } from "../../hooks/useEmojiUpload.js";
+import { useEmojiUpload, MAX_EMOJIS_PER_PACK } from "../../../hooks/useEmojiUpload.js.js";
 
 const cx = classNames.bind(styles);
 
