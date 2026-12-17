@@ -28,6 +28,8 @@ function EmojiManagement() {
     const [editingPack, setEditingPack] = useState(null);
     const [editingEmoji, setEditingEmoji] = useState(null);
     const toast = useToast();
+    // Thêm state lưu gói đang chọn (đặt cạnh các state khác trong EmojiManagement)
+    const [activePackId, setActivePackId] = useState(null);
 
     const fetchPacks = async () => {
         setLoading(true);
@@ -45,8 +47,14 @@ function EmojiManagement() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+
+
+    // Khi tạo gói mới xong, tự chuyển sang tab gói vừa tạo
     const handleCreated = (newPack) => {
         setPacks((prev) => [newPack, ...prev]);
+        if (newPack?._id) {
+            setActivePackId(newPack._id);
+        }
     };
 
     const handlePackUpdated = (updatedPack) => {
@@ -120,6 +128,10 @@ function EmojiManagement() {
             ? pack.isDeleted || (pack.emojis || []).some((e) => e.isDeleted)
             : !pack.isDeleted
     );
+    // Tính gói đang hiển thị (nếu chưa chọn hoặc đổi sang tab Thùng rác -> lấy gói đầu tiên)
+    const activePack =
+        displayedPacks.find((p) => p._id === activePackId) || displayedPacks[0] || null;
+
 
     return (
         <div className={cx("page")}>
@@ -142,21 +154,58 @@ function EmojiManagement() {
                         : "Thùng rác đang trống."}
                 </p>
             ) : (
-                <div className={cx("packList")}>
-                    {displayedPacks.map((pack) => (
+                <div className={cx("packWorkspace")}>
+                    {/* Thanh chuyển tab kiểu Reaction ở message */}
+                    <div className={cx("reactionBarScroll")}>
+                        <div className={cx("reactionTabBar")} role="tablist" aria-label="Danh sách gói emoji">
+                            {displayedPacks.map((pack) => {
+                                const isActive = activePack?._id === pack._id;
+                                const count = (pack.emojis || []).filter((e) =>
+                                    filterTab === "deleted"
+                                        ? pack.isDeleted || e.isDeleted
+                                        : !e.isDeleted
+                                ).length;
+
+                                return (
+                                    <button
+                                        key={pack._id}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={isActive}
+                                        title={`${pack.name} (${count} emoji)`}
+                                        onClick={() => setActivePackId(pack._id)}
+                                        className={cx("reactionTabItem", {
+                                            reactionTabActive: isActive,
+                                            reactionTabDeleted: pack.isDeleted,
+                                        })}
+                                    >
+                                        <img
+                                            src={pack.coverImage}
+                                            alt={pack.name}
+                                            className={cx("reactionTabIcon")}
+                                        />
+                                        <span className={cx("reactionTabLabel")}>{pack.name}</span>
+                                        <span className={cx("reactionTabCount")}>{count}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    {/* Chỉ hiển thị danh sách emoji của tab gói đang chọn */}
+                    {activePack && (
                         <EmojiPackCard
-                            key={pack._id}
-                            pack={pack}
+                            key={activePack._id}
+                            pack={activePack}
                             filterTab={filterTab}
                             onEditPack={setEditingPack}
                             onTogglePack={handleTogglePack}
                             onEditEmoji={(packId, emoji) => setEditingEmoji({ packId, emoji })}
                             onToggleEmoji={handleToggleEmoji}
                         />
-                    ))}
+                    )}
                 </div>
             )}
-
             {editingPack && (
                 <EditEmojiPackModal
                     key={editingPack._id}

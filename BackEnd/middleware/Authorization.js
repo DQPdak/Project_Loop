@@ -4,7 +4,7 @@ const UserSession = require("../model/UserSession.Model");
 async function Authorization(req, res, next) {
   const token = req.headers.authorization?.split(" ")[1];
   if (!token) {
-    return res.status(403).json({ message: "chưa đăng nhập" });
+    return res.status(401).json({ message: "chưa đăng nhập" });
   }
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -29,7 +29,7 @@ async function Authorization(req, res, next) {
     next();
   } catch (error) {
     res
-      .status(403)
+      .status(401)
       .json({ message: "token không hợp lệ", message: error.message });
   }
 }

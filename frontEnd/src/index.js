@@ -6,43 +6,61 @@ import reportWebVitals from "./reportWebVitals";
 import { Provider } from "react-redux";
 import { store } from "./redux/store";
 import { ToastProvider } from "./context/ToastContext";
+import { clearUser } from "./redux/userSlice";
 
 let isRedirecting = false; // Biến cờ ngăn chặn việc gọi redirect nhiều lần đồng thời
 
 const originalFetch = window.fetch;
 window.fetch = async (...args) => {
-  const url = args[0];
+  const url = typeof args[0] === "string" ? args[0] : args[0]?.url || "";
   const response = await originalFetch(...args);
 
-  // Nếu đã trong tiến trình chuyển hướng hoặc là API đăng nhập/đăng ký thì bỏ qua
-  if (isRedirecting || (typeof url === "string" && (url.includes("/login") || url.includes("/signup")))) {
+  // Chỉ miễn trừ các API auth public
+  if (
+    url.includes("/login") ||
+    url.includes("/signup") ||
+    url.includes("/verify-otp")
+  ) {
     return response;
   }
 
   if (response.status === 401) {
-    isRedirecting = true; // Đánh dấu đang chuyển hướng, chặn các 401 đến sau
+    // Nếu API khác đã kích hoạt chuyển hướng rồi -> giữ pending im lặng chờ reload
+    if (isRedirecting) {
+      return new Promise(() => { });
+    }
 
-    // Tự tạo DOM Element giả lập khối "app-message app-message__err"
+    isRedirecting = true;
+
+    let errMessage = "Phiên đăng nhập đã hết hạn. Đang chuyển hướng...";
+    try {
+      const data = await response.clone().json();
+      if (data?.message && data.message !== "jwt expired") {
+        errMessage = data.message;
+      }
+    } catch (_) {
+      // Response 401 không phải JSON -> giữ thông báo mặc định
+    }
+
     const msgDiv = document.createElement("div");
     msgDiv.className = "app-message app-message__err";
-    msgDiv.textContent = "Phiên đăng nhập đã bị vô hiệu hóa. Đang chuyển hướng...";
+    msgDiv.textContent = errMessage;
     document.body.appendChild(msgDiv);
 
-    // Xóa dữ liệu (Giữ lại deviceId)
-    localStorage.removeItem("token");
-    localStorage.removeItem("userData");
+    // Dọn đồng bộ cả Redux lẫn localStorage
+    store.dispatch(clearUser());
 
-    // Thêm class fade-out sau 2.5s
     setTimeout(() => {
       msgDiv.classList.add("fade-out");
     }, 2500);
 
-    // Chờ thông báo chạy xong rồi đá ra ngoài
     setTimeout(() => {
-      window.location.href = "/";
+      isRedirecting = false;
+      window.location.replace("/");
     }, 3000);
 
-    return Promise.reject(new Error("Unauthorized"));
+    // Giữ pending thay vì reject để service không rơi vào catch báo thêm "Lỗi kết nối server"
+    return new Promise(() => { });
   }
 
   return response;
@@ -52,7 +70,7 @@ const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <React.StrictMode>
     <Provider store={store}>
-      <ToastProvider>   
+      <ToastProvider>
         <App />
       </ToastProvider>
     </Provider>
