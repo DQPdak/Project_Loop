@@ -1,0 +1,237 @@
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9999;
+}
+
+.modal {
+    width: 100%;
+    max-width: 760px;
+    max-height: 90vh;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #f0f0f5;
+}
+
+.title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.subtitle {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.closeBtn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: none;
+    background: #f5f5f9;
+    color: #555555;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.closeBtn:hover:not(:disabled) {
+    background: #ececf4;
+    color: #111827;
+}
+
+.body {
+    padding: 18px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow: hidden;
+}
+
+.toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btnSecondary,
+.btnPrimary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btnSecondary {
+    border: 1px solid #8a64ff;
+    background: #f5f2ff;
+    color: #6b3df5;
+}
+
+.btnPrimary {
+    border: 1px solid #8a64ff;
+    background: #8a64ff;
+    color: #ffffff;
+}
+
+.btnSecondary:disabled,
+.btnPrimary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.hiddenInput {
+    display: none;
+}
+
+.emptyBox {
+    padding: 32px 16px;
+    border: 1px dashed #d1d5db;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 13px;
+    color: #6b7280;
+    background: #fafafa;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 12px;
+    max-height: 46vh;
+    overflow-y: auto;
+    padding: 2px 4px 2px 2px;
+}
+
+.card {
+    position: relative;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 10px;
+    display: grid;
+    gap: 7px;
+    background: #ffffff;
+}
+
+.cardError {
+    border-color: #e53935;
+    background: #fffafa;
+}
+
+.removeBtn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    border: none;
+    background: #f2f2f5;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.previewBox {
+    text-align: center;
+    padding: 4px 0;
+}
+
+.previewImg {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+}
+
+.input {
+    width: 100%;
+    padding: 7px 9px;
+    border-radius: 6px;
+    border: 1px solid #dddddd;
+    font-size: 12px;
+    box-sizing: border-box;
+}
+
+.input:focus {
+    outline: none;
+    border-color: #8a64ff;
+}
+
+.itemError {
+    color: #d32f2f;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.errorText {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: #d32f2f;
+}
+
+.footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 6px;
+    border-top: 1px solid #f0f0f5;
+}
+
+.cancelBtn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: none;
+    background: #eeeeee;
+    color: #333333;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.saveBtn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    background: #8a64ff;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.saveBtn:hover:not(:disabled) {
+    background: #764df5;
+}
+
+.saveBtn:disabled,
+.cancelBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

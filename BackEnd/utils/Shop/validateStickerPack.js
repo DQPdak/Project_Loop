@@ -1,6 +1,34 @@
 const CLOUDINARY_URL_REGEX = /^https:\/\/res\.cloudinary\.com\/.+/i;
 const MAX_PRICE = 100000;
-const MAX_PACK_STICKERS = 30;
+const MAX_PACK_STICKERS = 50;
+
+const validateStickerItems = (
+    stickers,
+    countError = `Mỗi lần thêm phải có từ 1 đến ${MAX_PACK_STICKERS} tấm sticker`
+) => {
+    if (!Array.isArray(stickers) || stickers.length < 1 || stickers.length > MAX_PACK_STICKERS) {
+        return { error: countError };
+    }
+
+    const validStickers = [];
+    for (let i = 0; i < stickers.length; i++) {
+        const sName = typeof stickers[i]?.name === "string" ? stickers[i].name.trim() : "";
+        const sUrl = typeof stickers[i]?.imageUrl === "string" ? stickers[i].imageUrl.trim() : "";
+
+        if (sName.length < 2 || sName.length > 50) {
+            return { error: `Tên sticker thứ ${i + 1} phải từ 2 đến 50 ký tự` };
+        }
+        if (!CLOUDINARY_URL_REGEX.test(sUrl)) {
+            return { error: `Ảnh sticker thứ ${i + 1} không hợp lệ` };
+        }
+        validStickers.push({ name: sName, imageUrl: sUrl });
+    }
+
+    return { data: validStickers };
+};
+
+exports.MAX_PACK_STICKERS = MAX_PACK_STICKERS;
+exports.validateStickerItems = validateStickerItems;
 
 exports.validateStickerPackInput = (body) => {
     const { name, coverImage, price, description, stickers } = body || {};
@@ -34,22 +62,12 @@ exports.validateStickerPackInput = (body) => {
         return { error: "Mô tả sticker tối đa 200 ký tự" };
     }
 
-    if (!Array.isArray(stickers) || stickers.length < 1 || stickers.length > MAX_PACK_STICKERS) {
-        return { error: `Một bộ sticker phải có từ 1 đến ${MAX_PACK_STICKERS} tấm` };
-    }
-
-    const validStickers = [];
-    for (let i = 0; i < stickers.length; i++) {
-        const sName = typeof stickers[i]?.name === "string" ? stickers[i].name.trim() : "";
-        const sUrl = typeof stickers[i]?.imageUrl === "string" ? stickers[i].imageUrl.trim() : "";
-
-        if (sName.length < 2 || sName.length > 50) {
-            return { error: `Tên sticker thứ ${i + 1} phải từ 2 đến 50 ký tự` };
-        }
-        if (!CLOUDINARY_URL_REGEX.test(sUrl)) {
-            return { error: `Ảnh sticker thứ ${i + 1} không hợp lệ` };
-        }
-        validStickers.push({ name: sName, imageUrl: sUrl });
+    const { error, data: validStickers } = validateStickerItems(
+        stickers,
+        `Một bộ sticker phải có từ 1 đến ${MAX_PACK_STICKERS} tấm`
+    );
+    if (error) {
+        return { error };
     }
 
     const cleanCover =

@@ -1,22 +1,10 @@
 const CLOUDINARY_URL_REGEX = /^https:\/\/res\.cloudinary\.com\/.+/i;
 const EMOJI_CODE_REGEX = /^emoji-[a-zA-Z0-9_-]+$/;
-const MAX_EMOJIS_PER_BATCH =80;
+const MAX_EMOJIS_PER_BATCH = 100;
 
-exports.validateEmojiPackInput = (body) => {
-    const { name, description, coverImage, emojis } = body || {};
-
-    const cleanPackName = typeof name === "string" ? name.trim() : "";
-    if (cleanPackName.length < 2 || cleanPackName.length > 50) {
-        return { error: "Tên gói Emoji phải từ 2 đến 50 ký tự" };
-    }
-
-    const cleanDesc = typeof description === "string" ? description.trim() : "";
-    if (cleanDesc.length > 200) {
-        return { error: "Mô tả gói Emoji tối đa 200 ký tự" };
-    }
-
+const validateEmojiItems = (emojis, actionLabel = "thêm") => {
     if (!Array.isArray(emojis) || emojis.length < 1 || emojis.length > MAX_EMOJIS_PER_BATCH) {
-        return { error: `Mỗi lần tạo gói phải có từ 1 đến ${MAX_EMOJIS_PER_BATCH} emoji` };
+        return { error: `Mỗi lần ${actionLabel} phải có từ 1 đến ${MAX_EMOJIS_PER_BATCH} emoji` };
     }
 
     const seenCodes = new Set();
@@ -42,6 +30,30 @@ exports.validateEmojiPackInput = (body) => {
 
         seenCodes.add(eCode);
         validEmojis.push({ name: eName, code: eCode, imageUrl: eUrl });
+    }
+
+    return { data: validEmojis };
+};
+
+exports.MAX_EMOJIS_PER_PACK = MAX_EMOJIS_PER_BATCH;
+exports.validateEmojiItems = validateEmojiItems;
+
+exports.validateEmojiPackInput = (body) => {
+    const { name, description, coverImage, emojis } = body || {};
+
+    const cleanPackName = typeof name === "string" ? name.trim() : "";
+    if (cleanPackName.length < 2 || cleanPackName.length > 50) {
+        return { error: "Tên gói Emoji phải từ 2 đến 50 ký tự" };
+    }
+
+    const cleanDesc = typeof description === "string" ? description.trim() : "";
+    if (cleanDesc.length > 200) {
+        return { error: "Mô tả gói Emoji tối đa 200 ký tự" };
+    }
+
+    const { error, data: validEmojis } = validateEmojiItems(emojis, "tạo gói");
+    if (error) {
+        return { error };
     }
 
     const cleanCover =

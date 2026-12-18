@@ -13,6 +13,9 @@ import EditStickerModal from "../../component/Stickers/EditStickerModals/EditSti
 import StickerPackHeader from "../../component/Stickers/StickerPackHeader/StickerPackHeader";
 import StickerCard from "../../component/Stickers/StickerCard/StickerCard";
 import Loading from "../../component/Loading/Loading";
+import AddPackItemsModal from "../../component/common/AddPackItemsModal/AddPackItemsModal";
+import { addStickersToPack } from "../../services/shop/addStickersToPack";
+import { MAX_PACK_STICKERS } from "../../hooks/useStickerUpload";
 
 const cx = classNames.bind(styles);
 
@@ -32,6 +35,11 @@ function StickerPackDetailPage({ isAdmin = false }) {
     const [buying, setBuying] = useState(false);
     const [error, setError] = useState("");
     const [editingSticker, setEditingSticker] = useState(null);
+    const [showAddModal, setShowAddModal] = useState(false);
+
+    const handleStickersAdded = (createdStickers) => {
+        setStickers((prev) => [...createdStickers, ...prev]);
+    };
 
     useEffect(() => {
         let isMounted = true;
@@ -136,6 +144,7 @@ function StickerPackDetailPage({ isAdmin = false }) {
                 buying={buying}
                 currentCoins={currentCoins}
                 onBuy={handleBuy}
+                onAddStickers={() => setShowAddModal(true)}
             />
 
             <h2 className={cx("sectionTitle")}>
@@ -172,6 +181,24 @@ function StickerPackDetailPage({ isAdmin = false }) {
                     onClose={() => setEditingSticker(null)}
                     onUpdated={handleStickerUpdated}
                     toast={toast}
+                />
+            )}
+
+            {isAdmin && showAddModal && packInfo && (
+                <AddPackItemsModal
+                    key={`add-stickers-${packInfo._id || packId}`}
+                    title={`Thêm sticker vào bộ "${packInfo.name}"`}
+                    itemLabel="sticker"
+                    maxTotal={MAX_PACK_STICKERS}
+                    currentCount={stickers.filter((s) => !s.isDeleted).length}
+                    folder="LOOP_STICKERS"
+                    hasCode={false}
+                    minNameLength={2}
+                    onClose={() => setShowAddModal(false)}
+                    onSubmitBatch={(uploadedItems) =>
+                        addStickersToPack(packInfo._id || packId, uploadedItems)
+                    }
+                    onSuccess={(res) => handleStickersAdded(res.stickers || [])}
                 />
             )}
         </div>

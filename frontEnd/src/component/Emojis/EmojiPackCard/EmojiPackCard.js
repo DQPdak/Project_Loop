@@ -1,6 +1,6 @@
 import React from "react";
 import classNames from "classnames/bind";
-import { Pencil } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import styles from "../../../pages/Admin/EmojiManagementPage/EmojiManagement.module.css";
 import EmojiCard from "../EmojiCard/EmojiCard";
 
@@ -10,6 +10,7 @@ function EmojiPackCard({
     pack,
     filterTab,
     onEditPack,
+    onAddEmojis,
     onTogglePack,
     onEditEmoji,
     onToggleEmoji,
@@ -34,14 +35,24 @@ function EmojiPackCard({
 
                 <div className={cx("packActions")}>
                     {!pack.isDeleted && (
-                        <button
-                            type="button"
-                            onClick={() => onEditPack(pack)}
-                            className={cx("editBtn")}
-                        >
-                            <Pencil size={14} />
-                            Sửa gói
-                        </button>
+                        <>
+                            <button
+                                type="button"
+                                onClick={() => onAddEmojis(pack)}
+                                className={cx("addBtn")}
+                            >
+                                <Plus size={14} />
+                                Thêm emoji
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => onEditPack(pack)}
+                                className={cx("editBtn")}
+                            >
+                                <Pencil size={14} />
+                                Sửa gói
+                            </button>
+                        </>
                     )}
                     <button
                         type="button"

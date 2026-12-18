@@ -264,3 +264,21 @@
     background: #6b3df5;
     color: #ffffff;
 }
+
+.addBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: none;
+    background: #8a64ff;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.addBtn:hover {
+    background: #764df5;
+}

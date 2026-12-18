@@ -11,7 +11,7 @@ export const ALLOWED_EMOJI_TYPES = [
     "image/gif",
 ];
 export const MAX_EMOJI_SIZE = 2 * 1024 * 1024; // 2MB
-export const MAX_EMOJIS_PER_PACK =80;
+export const MAX_EMOJIS_PER_PACK =100;
 const EMOJI_CODE_REGEX = /^emoji-[a-zA-Z0-9_-]+$/;
 
 // Chuyển "emoji-haha.png" -> code: "emoji-haha", name: "Haha"

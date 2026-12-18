@@ -9,6 +9,7 @@ const { setEmojiDeleted } = require("../controller/emoji/setEmojiDeleted");
 const { setPackDeleted } = require("../controller/emoji/setPackDeleted");
 const { updateEmojiPack } = require("../controller/emoji/updateEmojiPack");
 const { updateEmoji } = require("../controller/emoji/updateEmoji");
+const { addEmojisToPack } = require("../controller/emoji/addEmojisToPack");
 // User & Admin lấy danh sách emoji đang hoạt động
 router.get("/", Authorization, authorize("user", "admin"), getActiveEmojis);
 
@@ -23,5 +24,6 @@ router.patch("/pack/:id/delete", Authorization, authorize("admin"), setPackDelet
 router.patch("/pack/:id/restore", Authorization, authorize("admin"), setPackDeleted(false));
 router.patch("/pack/:id", Authorization, authorize("admin"), updateEmojiPack);
 router.patch("/:id", Authorization, authorize("admin"), updateEmoji);
+router.post("/pack/:id/emojis", Authorization, authorize("admin"), addEmojisToPack);
 
 module.exports = router;

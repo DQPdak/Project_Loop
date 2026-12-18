@@ -10,7 +10,7 @@ export const ALLOWED_STICKER_TYPES = [
     "image/gif",
 ];
 export const MAX_STICKER_SIZE = 2 * 1024 * 1024; // 2MB / tấm
-export const MAX_PACK_STICKERS = 30; // Khớp giới hạn BE (1-30 tấm/bộ)
+export const MAX_PACK_STICKERS = 50; // Khớp giới hạn BE (1-50 tấm/bộ)
 export const MAX_STICKER_PRICE = 100000;
 
 function formatFileNameToTitle(fileName) {

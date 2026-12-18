@@ -13,6 +13,9 @@ import { softDeleteEmojiPack } from "../../../services/emoji/softDeleteEmojiPack
 import { restoreEmojiPack } from "../../../services/emoji/restoreEmojiPack";
 import { invalidateEmojiCache } from "../../../hooks/useCustomEmojis";
 import { useToast } from "../../../context/ToastContext";
+import AddPackItemsModal from "../../../component/common/AddPackItemsModal/AddPackItemsModal";
+import { addEmojisToPack } from "../../../services/emoji/addEmojisToPack";
+import { MAX_EMOJIS_PER_PACK } from "../../../hooks/useEmojiUpload.js.js";
 
 const cx = classNames.bind(styles);
 
@@ -30,6 +33,7 @@ function EmojiManagement() {
     const toast = useToast();
     // Thêm state lưu gói đang chọn (đặt cạnh các state khác trong EmojiManagement)
     const [activePackId, setActivePackId] = useState(null);
+    const [addingToPack, setAddingToPack] = useState(null);
 
     const fetchPacks = async () => {
         setLoading(true);
@@ -123,6 +127,17 @@ function EmojiManagement() {
         );
     };
 
+    const handleEmojisAdded = (packId, createdEmojis) => {
+        invalidateEmojiCache();
+        setPacks((prev) =>
+            prev.map((p) =>
+                p._id !== packId
+                    ? p
+                    : { ...p, emojis: [...createdEmojis, ...(p.emojis || [])] }
+            )
+        );
+    };
+
     const displayedPacks = packs.filter((pack) =>
         filterTab === "deleted"
             ? pack.isDeleted || (pack.emojis || []).some((e) => e.isDeleted)
@@ -199,6 +214,7 @@ function EmojiManagement() {
                             pack={activePack}
                             filterTab={filterTab}
                             onEditPack={setEditingPack}
+                            onAddEmojis={setAddingToPack}
                             onTogglePack={handleTogglePack}
                             onEditEmoji={(packId, emoji) => setEditingEmoji({ packId, emoji })}
                             onToggleEmoji={handleToggleEmoji}
@@ -224,6 +240,27 @@ function EmojiManagement() {
                     onClose={() => setEditingEmoji(null)}
                     onUpdated={handleEmojiUpdated}
                     toast={toast}
+                />
+            )}
+
+            {addingToPack && (
+                <AddPackItemsModal
+                    key={`add-emojis-${addingToPack._id}`}
+                    title={`Thêm emoji vào gói "${addingToPack.name}"`}
+                    itemLabel="emoji"
+                    maxTotal={MAX_EMOJIS_PER_PACK}
+                    currentCount={(addingToPack.emojis || []).filter((e) => !e.isDeleted).length}
+                    folder="LOOP_EMOJIS"
+                    hasCode
+                    minNameLength={1}
+                    existingCodes={(addingToPack.emojis || []).map((e) => e.code)}
+                    onClose={() => setAddingToPack(null)}
+                    onSubmitBatch={(uploadedItems) =>
+                        addEmojisToPack(addingToPack._id, uploadedItems)
+                    }
+                    onSuccess={(res) =>
+                        handleEmojisAdded(addingToPack._id, res.emojis || [])
+                    }
                 />
             )}
         </div>

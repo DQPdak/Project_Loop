@@ -12,6 +12,7 @@ const { setStickerDeleted } = require("../controller/shop/setStickerDeleted");
 const { setStickerPackDeleted } = require("../controller/shop/setStickerPackDeleted");
 const authorize = require("../middleware/authorize");
 const Authorization = require("../middleware/Authorization");
+const { addStickersToPack } = require("../controller/shop/addStickersToPack");
 
 router.get("/packs", Authorization, authorize("user", "admin"), getShopItems);
 router.get("/packs/:packId/stickers", Authorization, authorize("user", "admin"), getStickerByPackId);
@@ -26,5 +27,6 @@ router.patch("/packs/:packId/restore", Authorization, authorize("admin"), setSti
 router.patch("/stickers/:id", Authorization, authorize("admin"), updateSticker);
 router.patch("/stickers/:id/delete", Authorization, authorize("admin"), setStickerDeleted(true));
 router.patch("/stickers/:id/restore", Authorization, authorize("admin"), setStickerDeleted(false));
+router.post("/packs/:packId/stickers", Authorization, authorize("admin"), addStickersToPack);
 
 module.exports = router;

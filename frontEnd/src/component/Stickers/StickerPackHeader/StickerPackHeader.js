@@ -2,7 +2,7 @@ import React from "react";
 import classNames from "classnames/bind";
 import styles from "../../../pages/StickerPackDetailPage/StickerPackDetailPage.module.css";
 import Loading from "../../Loading/Loading";
-
+import { Plus } from "lucide-react";
 const cx = classNames.bind(styles);
 
 function StickerPackHeader({
@@ -12,6 +12,7 @@ function StickerPackHeader({
     buying,
     currentCoins,
     onBuy,
+    onAddStickers,
 }) {
     if (!packInfo) return null;
 
@@ -38,7 +39,20 @@ function StickerPackHeader({
                 </div>
             </div>
 
-            {!isAdmin && (
+            {isAdmin ? (
+                !packInfo.isDeleted && (
+                    <div className={cx("packAction")}>
+                        <button
+                            type="button"
+                            className={cx("addBtn")}
+                            onClick={onAddStickers}
+                        >
+                            <Plus size={16} />
+                            Thêm sticker
+                        </button>
+                    </div>
+                )
+            ) : (
                 <div className={cx("packAction")}>
                     {packInfo.isOwned ? (
                         <button type="button" className={cx("buyBtn", "ownedBtn")} disabled>
