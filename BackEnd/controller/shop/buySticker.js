@@ -24,6 +24,14 @@ exports.buySticker = async (req, res) => {
         if (!pack || !pack.isActive) {
             return res.status(404).json({ success: false, message: "Bộ sticker không tồn tại" });
         }
+
+        if (pack.isFree) {
+            return res.status(400).json({
+                success: false,
+                message: "Bộ sticker này được tặng miễn phí mặc định cho tất cả mọi người",
+            });
+        }
+
         if (alreadyOwned) {
             return res.status(400).json({ success: false, message: "Bạn đã sở hữu bộ sticker này rồi" });
         }

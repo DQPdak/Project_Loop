@@ -26,35 +26,15 @@ const validateStickerItems = (
 
     return { data: validStickers };
 };
-
 exports.MAX_PACK_STICKERS = MAX_PACK_STICKERS;
 exports.validateStickerItems = validateStickerItems;
 
-exports.validateStickerPackInput = (body) => {
-    const { name, coverImage, price, description, stickers } = body || {};
+const validateFreeStickerPackInput = (data) => {
+    const { name, coverImage, description, stickers } = data || {};
 
     const cleanPackName = typeof name === "string" ? name.trim() : "";
     if (cleanPackName.length < 2 || cleanPackName.length > 50) {
         return { error: "Tên bộ Sticker phải từ 2 đến 50 ký tự" };
-    }
-
-    if (
-        price === undefined ||
-        price === null ||
-        price === "" ||
-        typeof price === "boolean"
-    ) {
-        return { error: "Vui lòng nhập giá bộ Sticker hợp lệ" };
-    }
-
-    const parsedPrice = Number(price);
-    if (
-        !Number.isFinite(parsedPrice) ||
-        !Number.isInteger(parsedPrice) ||
-        parsedPrice < 0 ||
-        parsedPrice > MAX_PRICE
-    ) {
-        return { error: `Giá sticker phải là số nguyên từ 0 đến ${MAX_PRICE.toLocaleString()}` };
     }
 
     const cleanDes = typeof description === "string" ? description.trim() : "";
@@ -80,8 +60,49 @@ exports.validateStickerPackInput = (body) => {
             name: cleanPackName,
             description: cleanDes,
             coverImage: cleanCover,
-            price: parsedPrice,
             stickers: validStickers,
+        },
+    };
+}
+
+exports.validateFreeStickerPackInput = validateFreeStickerPackInput;
+
+exports.validateStickerPackInput = (body) => {
+    const { name, coverImage, price, description, stickers } = body || {};
+
+    const { error, data } = validateFreeStickerPackInput({
+        name,
+        coverImage,
+        description,
+        stickers,
+    });
+    if (error) {
+        return { error };
+    }
+
+    if (
+        price === undefined ||
+        price === null ||
+        price === "" ||
+        typeof price === "boolean"
+    ) {
+        return { error: "Vui lòng nhập giá bộ Sticker hợp lệ" };
+    }
+
+    const parsedPrice = Number(price);
+    if (
+        !Number.isFinite(parsedPrice) ||
+        !Number.isInteger(parsedPrice) ||
+        parsedPrice < 0 ||
+        parsedPrice > MAX_PRICE
+    ) {
+        return { error: `Giá sticker phải là số nguyên từ 0 đến ${MAX_PRICE.toLocaleString()}` };
+    }
+
+    return {
+        data: {
+            ...data,
+            price: parsedPrice,
         },
     };
 };

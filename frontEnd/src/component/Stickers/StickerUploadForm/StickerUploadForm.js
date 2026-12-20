@@ -15,6 +15,8 @@ function StickerUploadForm({ onCreated, folder = "LOOP_STICKERS" }) {
         setPackName,
         price,
         setPrice,
+        isFree,
+        handleToggleFree,
         description,
         setDescription,
         coverIndex,
@@ -101,13 +103,25 @@ function StickerUploadForm({ onCreated, folder = "LOOP_STICKERS" }) {
                         min={0}
                         max={MAX_STICKER_PRICE}
                         step={1}
-                        value={price}
-                        disabled={submitting}
+                        value={isFree ? "0" : price}
+                        disabled={submitting || isFree}
                         onChange={(e) => setPrice(e.target.value)}
                         className={cx("input")}
                     />
                 </div>
             </div>
+
+            <label className={cx("freeToggle")}>
+                <input
+                    type="checkbox"
+                    checked={isFree}
+                    disabled={submitting}
+                    onChange={(e) => handleToggleFree(e.target.checked)}
+                />
+                <span>
+                    Miễn phí mặc định cho tất cả người dùng
+                </span>
+            </label>
 
             <div className={cx("field")}>
                 <label className={cx("label")}>Mô tả bộ ({description.trim().length}/200)</label>
@@ -176,7 +190,9 @@ function StickerUploadForm({ onCreated, folder = "LOOP_STICKERS" }) {
                 <button type="submit" disabled={submitting} className={cx("submitBtn")}>
                     {submitting
                         ? `Đang tải ảnh lên (${progress.current}/${progress.total})...`
-                        : `Đăng Bộ Sticker (${items.length} tấm)`}
+                        : isFree
+                            ? `Đăng Bộ Sticker Miễn Phí (${items.length} tấm)`
+                            : `Đăng Bộ Sticker (${items.length} tấm)`}
                 </button>
             )}
         </form>

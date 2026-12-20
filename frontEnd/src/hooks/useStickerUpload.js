@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import uploadImage from "../services/Post/uploadImage";
 import { createSticker } from "../services/shop/createSticker";
+import { createFreeStickerPack } from "../services/shop/createFreeStickerPack";
 import { useToast } from "../context/ToastContext";
 
 export const ALLOWED_STICKER_TYPES = [
@@ -27,7 +28,7 @@ export function useStickerUpload({ onCreated, folder = "LOOP_STICKERS" }) {
     const [items, setItems] = useState([]); // [{ id, file, preview, name, error }]
     const [submitting, setSubmitting] = useState(false);
     const [progress, setProgress] = useState({ current: 0, total: 0 });
-
+    const [isFree, setIsFree] = useState(false);
     const filesInputRef = useRef(null);
     const folderInputRef = useRef(null);
     const toast = useToast();
@@ -38,6 +39,15 @@ export function useStickerUpload({ onCreated, folder = "LOOP_STICKERS" }) {
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    const handleToggleFree = (checked) => {
+        setIsFree(checked);
+        if (checked) {
+            setPrice("0");
+        } else if (price === "0") {
+            setPrice("100");
+        }
+    };
 
     const handleFilesSelected = (fileList) => {
         const rawFiles = Array.from(fileList || []);
@@ -105,11 +115,12 @@ export function useStickerUpload({ onCreated, folder = "LOOP_STICKERS" }) {
             return;
         }
         if (
-            price === "" ||
-            !Number.isFinite(parsedPrice) ||
-            !Number.isInteger(parsedPrice) ||
-            parsedPrice < 0 ||
-            parsedPrice > MAX_STICKER_PRICE
+            !isFree &&
+            (price === "" ||
+                !Number.isFinite(parsedPrice) ||
+                !Number.isInteger(parsedPrice) ||
+                parsedPrice < 0 ||
+                parsedPrice > MAX_STICKER_PRICE)
         ) {
             toast.error(`Giá bộ phải là số nguyên từ 0 đến ${MAX_STICKER_PRICE.toLocaleString()}!`);
             return;
@@ -161,19 +172,32 @@ export function useStickerUpload({ onCreated, folder = "LOOP_STICKERS" }) {
             const coverImage =
                 uploadedStickers[coverIndex]?.imageUrl || uploadedStickers[0].imageUrl;
 
-            const res = await createSticker({
-                name: cleanPackName,
-                price: parsedPrice,
-                description: cleanDesc,
-                coverImage,
-                stickers: uploadedStickers,
-            });
+            const res = isFree
+                ? await createFreeStickerPack({
+                    name: cleanPackName,
+                    description: cleanDesc,
+                    coverImage,
+                    stickers: uploadedStickers,
+                })
+                : await createSticker({
+                    name: cleanPackName,
+                    price: parsedPrice,
+                    description: cleanDesc,
+                    coverImage,
+                    stickers: uploadedStickers,
+                });
 
             if (res.success) {
-                toast.success("Tạo bộ sticker thành công!");
+                toast.success(
+                    res.message ||
+                    (isFree
+                        ? "Tạo bộ sticker miễn phí thành công!"
+                        : "Tạo bộ sticker thành công!")
+                );
                 items.forEach((item) => URL.revokeObjectURL(item.preview));
                 setPackName("");
                 setPrice("100");
+                setIsFree(false);
                 setDescription("");
                 setCoverIndex(0);
                 setItems([]);
@@ -194,6 +218,8 @@ export function useStickerUpload({ onCreated, folder = "LOOP_STICKERS" }) {
         setPackName,
         price,
         setPrice,
+        isFree,
+        handleToggleFree,
         description,
         setDescription,
         coverIndex,

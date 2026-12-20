@@ -154,3 +154,29 @@
   opacity: 0.7;
   cursor: not-allowed;
 }
+
+.input:disabled {
+  background: #f3f4f6;
+  color: #6b7280;
+  cursor: not-allowed;
+}
+
+.freeToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  cursor: pointer;
+  user-select: none;
+  width: fit-content;
+}
+
+.freeToggle input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #8a64ff;
+  cursor: pointer;
+  appearance: auto !important;
+}
