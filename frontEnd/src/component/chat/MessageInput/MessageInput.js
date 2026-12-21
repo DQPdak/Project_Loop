@@ -26,7 +26,7 @@ import { useStartAdminChat } from "../../../hooks/admin/Chat/useStartAdminChat";
 const cx = classNames.bind(styles);
 let typingTimeout = null;
 
-function MessageInput({ receiverId, conversationIdProp }) {
+function MessageInput({ receiverId, conversationIdProp, isMiniChat = false }) {
   const [selectedImage, setSelectedImage] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -284,7 +284,7 @@ function MessageInput({ receiverId, conversationIdProp }) {
         </div>
       )}
 
-      <form className={cx("inputArea")} onSubmit={handleSend}>
+      <form className={cx("inputArea", { "inputArea-mini": isMiniChat })} onSubmit={handleSend}>
         <ImageUpload
           isUploading={isUploading}
           onImageSelect={(file, preview) => {
@@ -306,7 +306,6 @@ function MessageInput({ receiverId, conversationIdProp }) {
         {!isChatDisabled && (
           <div
             className={cx("sticker-action-wrapper")}
-            style={{ position: "relative" }}
           >
             <button
               type="button"
@@ -317,6 +316,7 @@ function MessageInput({ receiverId, conversationIdProp }) {
             </button>
             {showPicker && (
               <EmojiStickerPicker
+                isMiniChat={isMiniChat}
                 onSelectMyIcon={(icon) =>
                   insertTextAtcursor(icon, handleTyping)
                 }

@@ -7,7 +7,7 @@ import { Smile } from "lucide-react";
 
 const cx = classNames.bind(styles);
 
-function EmojiStickerPicker({ onSelectMyIcon, onSelectSticker, onClose }) {
+function EmojiStickerPicker({ onSelectMyIcon, onSelectSticker, onClose, isMiniChat = false }) {
   const pickerRef = useRef(null);
   const { emojis: myIcons } = useCustomEmojis();
   const {
@@ -32,7 +32,7 @@ function EmojiStickerPicker({ onSelectMyIcon, onSelectSticker, onClose }) {
   }, [onClose]);
 
   return (
-    <div ref={pickerRef} className={cx("picker-container")}>
+    <div ref={pickerRef} className={cx("picker-container", { "picker-mini": isMiniChat })}>
       {/* Thanh Tab ngang: Emoji + từng Bộ Sticker đã mua */}
       <div
         className={cx("picker-header")}
@@ -93,7 +93,7 @@ function EmojiStickerPicker({ onSelectMyIcon, onSelectSticker, onClose }) {
       </div>
 
       {/* Nội dung theo Tab đang chọn */}
-      <div className={cx("picker-body")}>
+      <div className={cx("picker-body", { "picker-body-mini": isMiniChat })}>
         {activeTab === "emoji" ? (
           <div className={cx("emoji-grid")}>
             {myIcons.map((iconObj, index) => (
@@ -116,14 +116,16 @@ function EmojiStickerPicker({ onSelectMyIcon, onSelectSticker, onClose }) {
             Bộ này chưa có sticker nào.
           </p>
         ) : (
-          <div className={cx("sticker-pack-grid")}>
+          <div className={cx("sticker-pack-grid", {
+            "sticker-pack-grid-mini": isMiniChat,
+          })}>
             {activeStickers.map((sticker) => (
               <img
                 key={sticker._id}
                 src={sticker.imageUrl}
                 alt={sticker.name}
                 title={sticker.name}
-                className={cx("sticker-pack-item")}
+                className={cx("sticker-pack-item", { "sticker-pack-item-mini": isMiniChat, })}
                 onClick={() => {
                   if (onSelectSticker) onSelectSticker(sticker);
                   onClose();

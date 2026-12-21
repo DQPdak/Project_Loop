@@ -349,6 +349,7 @@ export default function MiniChatNode({ chatData, windowIndex, bubbleIndex }) {
             <MessageInput
               receiverId={receiverId}
               conversationIdProp={conversationId}
+              isMiniChat={true}
             />
           </div>
         </div>

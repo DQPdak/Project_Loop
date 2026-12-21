@@ -5,21 +5,22 @@
   width: 100vw;
   height: 100vh;
   z-index: 9999;
-  pointer-events: none; /* Rất quan trọng: cho phép click xuyên qua vùng trống */
+  pointer-events: none;
+  /* Rất quan trọng: cho phép click xuyên qua vùng trống */
 }
 
 .miniChatWindow {
   position: absolute;
   bottom: 20px;
-  width: 320px;
-  height: 420px;
+  width: 330px;
+  height: 430px;
   background-color: #fff;
   border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  pointer-events: auto; /* Kích hoạt lại tương tác cho cửa sổ chat */
+  pointer-events: auto;
 }
 
 .header {
@@ -121,7 +122,8 @@
   right: 0px;
   width: 14px;
   height: 14px;
-  background-color: #0084ff; /* Xanh Messenger */
+  background-color: #0084ff;
+  /* Xanh Messenger */
   border-radius: 50%;
   border: 2px solid #fff;
 }
@@ -174,6 +176,7 @@
     transform: translateY(-50%) scale(0.8);
     opacity: 0;
   }
+
   100% {
     transform: translateY(-50%) scale(1);
     opacity: 1;
@@ -181,16 +184,6 @@
 }
 
 /* ================= CỬA SỔ (WINDOW) ================= */
-.miniChatWindow {
-  width: 330px;
-  height: 430px;
-  background-color: #fff;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
 
 .headerActions {
   display: flex;
@@ -208,6 +201,7 @@
   padding: 4px;
   border-radius: 50%;
 }
+
 .iconBtn:hover {
   background: rgba(255, 255, 255, 0.2);
 }
@@ -222,9 +216,11 @@
   border-radius: 50%;
   border: 2px solid #fff;
 }
+
 .onlineDot {
   background-color: #31a24c;
 }
+
 .offlineDot {
   background-color: #90949c;
 }
@@ -239,4 +235,3 @@
   background-color: rgba(255, 255, 255, 0.2);
   transform: scale(1.1);
 }
-

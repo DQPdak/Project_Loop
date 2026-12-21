@@ -1,10 +1,24 @@
 .inputArea {
+  position: relative;
+  /* Mốc định vị cho hộp Emoji/Sticker */
   display: flex;
   align-items: flex-end;
-  /* Sửa từ center thành flex-end để các nút bám đáy khi ô nhập cao lên vì có ảnh */
   padding: 12px 20px;
   border-top: 1px solid #e4e6eb;
   background-color: #ffffff;
+}
+
+.inputArea-mini {
+  padding: 8px 10px;
+}
+
+.inputArea-mini .inputWrapper {
+  margin: 0 6px;
+}
+
+.inputArea-mini .actionBtn,
+.inputArea-mini .sendBtn {
+  padding: 6px;
 }
 
 .actionBtn {
@@ -226,10 +240,11 @@
 /* Khung chứa toàn bộ bảng */
 .picker-container {
   position: absolute;
-  bottom: 45px;
-  left: 0;
+  bottom: calc(100% + 8px);
+  left: 20px;
   width: 310px;
-  max-width: 90vw;
+  max-width: calc(100% - 16px);
+  /* Phòng tràn nếu khung chat bị thu hẹp */
   background-color: #ffffff;
   border: 1px solid #e5e5e5;
   border-radius: 12px;
@@ -238,6 +253,13 @@
   flex-direction: column;
   z-index: 100;
   overflow: hidden;
+}
+
+.picker-mini {
+  left: 8px;
+  right: 8px;
+  width: auto;
+  bottom: calc(100% + 6px);
 }
 
 .picker-body {
@@ -287,6 +309,23 @@
 .sticker-pack-item:hover {
   transform: scale(1.12);
   background-color: #f0f2f5;
+}
+
+.picker-body-mini {
+  padding: 8px;
+  max-height: 210px;
+  /* Tránh chạm/cắt sát header của cửa sổ 430px */
+}
+
+/* Hiển thị đều 4 sticker/hàng trong MiniChat */
+.sticker-pack-grid-mini {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.sticker-pack-item-mini {
+  width: 60px;
+  height: 60px;
 }
 
 /* Phần Tiêu đề bảng */
