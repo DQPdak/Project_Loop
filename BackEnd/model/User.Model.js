@@ -24,18 +24,23 @@ const User = mongoose.Schema(
     },
     otpExpires: {
       type: Date,
-    }, // thời gian hết hạn của OTP
+    },
     isVerified: {
       type: Boolean,
       default: false,
-    }, // trạng thái xác thực email
+    },
     role: {
       type: String,
       enum: ["user", "admin"],
       default: "user",
     },
-    // ✅ Mã kết bạn duy nhất
     friendCode: { type: String, unique: true },
+
+    profile: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "UserProfile",
+    },
+
     friends: [
       {
         type: mongoose.Schema.Types.ObjectId,
@@ -54,7 +59,34 @@ const User = mongoose.Schema(
         createdAt: { type: Date, default: Date.now },
       },
     ],
+    allowSearchByCode: {
+      type: Boolean,
+      default: true
+    },
+    allowFriendRequests: {
+      type: Boolean,
+      default: true
+    },
+    showActiveStatus: { type: Boolean, default: true },
+    defaultPostVisibility: {
+      type: String,
+      enum: ["friends", "private", "custom"],
+      default: "friends",
+    },
+    defaultDenyList: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User"
+    }],
+
+    twoFactorEnabled: { type: Boolean, default: false },
+
+    isdelete: {
+      type: Boolean,
+      default: false,
+    },
+    coins: { type: Number, default: 0 }, // Đây là "Ngân khố"
   },
+
 
   { timestamps: true }
 );

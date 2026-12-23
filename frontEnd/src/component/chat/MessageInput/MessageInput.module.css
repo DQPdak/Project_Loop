@@ -1,9 +1,24 @@
 .inputArea {
+  position: relative;
+  /* Mốc định vị cho hộp Emoji/Sticker */
   display: flex;
-  align-items: flex-end; /* Sửa từ center thành flex-end để các nút bám đáy khi ô nhập cao lên vì có ảnh */
+  align-items: flex-end;
   padding: 12px 20px;
   border-top: 1px solid #e4e6eb;
   background-color: #ffffff;
+}
+
+.inputArea-mini {
+  padding: 8px 10px;
+}
+
+.inputArea-mini .inputWrapper {
+  margin: 0 6px;
+}
+
+.inputArea-mini .actionBtn,
+.inputArea-mini .sendBtn {
+  padding: 6px;
 }
 
 .actionBtn {
@@ -17,7 +32,8 @@
   justify-content: center;
   border-radius: 50%;
   transition: background-color 0.2s;
-  margin-bottom: 2px; /* Căn chỉnh nhẹ để icon cân đối với dòng text */
+  margin-bottom: 2px;
+  /* Căn chỉnh nhẹ để icon cân đối với dòng text */
 }
 
 .actionBtn:hover {
@@ -31,18 +47,24 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  background-color: #f0f2f5; /* Chuyển màu nền từ textInput cũ sang đây */
-  border-radius: 20px; /* Chuyển bo góc từ textInput cũ sang đây */
-  padding: 5px 12px; /* Chuyển padding từ textInput cũ sang đây */
-  margin: 0 10px; /* Chuyển margin từ textInput cũ sang đây */
+  background-color: #f0f2f5;
+  /* Chuyển màu nền từ textInput cũ sang đây */
+  border-radius: 20px;
+  /* Chuyển bo góc từ textInput cũ sang đây */
+  padding: 5px 12px;
+  /* Chuyển padding từ textInput cũ sang đây */
+  margin: 0 10px;
+  /* Chuyển margin từ textInput cũ sang đây */
   min-height: 40px;
 }
 
 /* Khung nhập chữ (Nằm trong inputWrapper) */
 .textInput {
   border: none;
-  background-color: transparent; /* Xóa màu nền vì wrapper đã lo */
-  padding: 0; /* Xóa padding vì wrapper đã lo */
+  background-color: transparent;
+  /* Xóa màu nền vì wrapper đã lo */
+  padding: 0;
+  /* Xóa padding vì wrapper đã lo */
   font-size: 14px;
   outline: none;
   width: 100%;
@@ -52,7 +74,8 @@
 .image-preview-container {
   position: relative;
   width: max-content;
-  margin-bottom: 8px; /* Đẩy chữ textInput xuống dưới ảnh 1 chút */
+  margin-bottom: 8px;
+  /* Đẩy chữ textInput xuống dưới ảnh 1 chút */
 }
 
 .image-preview-item {
@@ -94,6 +117,7 @@
   color: #333;
   font-weight: bold;
 }
+
 /* ========================================================= */
 
 .sendBtn {
@@ -107,7 +131,8 @@
   padding: 8px;
   border-radius: 50%;
   transition: background-color 0.2s;
-  margin-bottom: 2px; /* Căn chỉnh nhẹ để icon cân đối với dòng text */
+  margin-bottom: 2px;
+  /* Căn chỉnh nhẹ để icon cân đối với dòng text */
 }
 
 .sendBtn:disabled {
@@ -124,12 +149,17 @@
    ========================================================= */
 
 .reply-preview-box {
-  position: relative; /* Quan trọng: Làm mỏ neo để gắn nút X lên góc */
+  position: relative;
+  /* Quan trọng: Làm mỏ neo để gắn nút X lên góc */
   display: flex;
-  flex-direction: column; /* Xếp lùi từ trên xuống dưới */
-  align-items: flex-start; /* Căn mọi thứ sang bên trái */
-  background-color: #f8f9fa; /* Nền xám thật nhạt để làm nổi bật tên người gửi */
-  padding: 12px 40px 12px 16px; /* Chừa lề phải 40px để không bị chữ đè lên nút X */
+  flex-direction: column;
+  /* Xếp lùi từ trên xuống dưới */
+  align-items: flex-start;
+  /* Căn mọi thứ sang bên trái */
+  background-color: #f8f9fa;
+  /* Nền xám thật nhạt để làm nổi bật tên người gửi */
+  padding: 12px 40px 12px 16px;
+  /* Chừa lề phải 40px để không bị chữ đè lên nút X */
   border-left: 4px solid #0084ff;
   border-top-right-radius: 12px;
   margin: 0;
@@ -139,7 +169,8 @@
 .reply-info {
   display: flex;
   flex-direction: column;
-  align-items: flex-start; /* Ép cả tên và chữ bám sát lề trái */
+  align-items: flex-start;
+  /* Ép cả tên và chữ bám sát lề trái */
   overflow: hidden;
   width: 100%;
 }
@@ -148,33 +179,46 @@
 .reply-name {
   font-size: 12px;
   font-weight: 700;
-  color: #0084ff; /* Chữ màu xanh lam */
-  background-color: #ffffff; /* Nền trắng */
-  padding: 4px 10px; /* Tạo độ rộng cho cái nền */
-  border-radius: 12px; /* Bo tròn xịn xò như một cái tag */
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); /* Đổ bóng nhẹ tạo cảm giác nổi 3D */
-  margin-bottom: 8px; /* Cách nội dung bên dưới 1 chút */
-  display: inline-block; /* Ôm sát chiều dài của chữ */
+  color: #0084ff;
+  /* Chữ màu xanh lam */
+  background-color: #ffffff;
+  /* Nền trắng */
+  padding: 4px 10px;
+  /* Tạo độ rộng cho cái nền */
+  border-radius: 12px;
+  /* Bo tròn xịn xò như một cái tag */
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  /* Đổ bóng nhẹ tạo cảm giác nổi 3D */
+  margin-bottom: 8px;
+  /* Cách nội dung bên dưới 1 chút */
+  display: inline-block;
+  /* Ôm sát chiều dài của chữ */
 }
 
 /* 2. NỘI DUNG TIN NHẮN: Căn trái, hiệu ứng trong suốt */
 .reply-text {
   font-size: 13px;
   color: #1c1e21;
-  opacity: 0.55; /* Tạo hiệu ứng mờ/trong suốt (giảm độ đậm của chữ) */
+  opacity: 0.55;
+  /* Tạo hiệu ứng mờ/trong suốt (giảm độ đậm của chữ) */
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis; /* Vẫn giữ tính năng tự động cắt chữ (...) */
+  text-overflow: ellipsis;
+  /* Vẫn giữ tính năng tự động cắt chữ (...) */
   width: 100%;
-  text-align: left; /* Đảm bảo căn trái */
+  text-align: left;
+  /* Đảm bảo căn trái */
 }
 
 /* 3. NÚT X: Góc trên cùng bên phải & Hiệu ứng Hover */
 .close-reply-btn {
-  position: absolute; /* Đẩy nút X văng ra khỏi luồng nội dung */
-  top: 10px; /* Cách mép trên 10px */
-  right: 10px; /* Cách mép phải 10px */
+  position: absolute;
+  /* Đẩy nút X văng ra khỏi luồng nội dung */
+  top: 10px;
+  /* Cách mép trên 10px */
+  right: 10px;
+  /* Cách mép phải 10px */
   background: transparent;
   border: none;
   cursor: pointer;
@@ -183,19 +227,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease; /* Chuyển động mượt */
+  transition: all 0.2s ease;
+  /* Chuyển động mượt */
   color: #8e8e93;
 }
 
 .close-reply-btn:hover {
-  background-color: #e4e6eb; /* Hiện nền xám khi đưa chuột vào */
+  background-color: #e4e6eb;
+  /* Hiện nền xám khi đưa chuột vào */
 }
+
 /* Khung chứa toàn bộ bảng */
 .picker-container {
   position: absolute;
-  bottom: 45px; /* Nổi lên phía trên nút Smile */
-  left: 0;
-  width: 280px; /* Độ rộng vừa phải */
+  bottom: calc(100% + 8px);
+  left: 20px;
+  width: 310px;
+  max-width: calc(100% - 16px);
+  /* Phòng tràn nếu khung chat bị thu hẹp */
   background-color: #ffffff;
   border: 1px solid #e5e5e5;
   border-radius: 12px;
@@ -204,6 +253,79 @@
   flex-direction: column;
   z-index: 100;
   overflow: hidden;
+}
+
+.picker-mini {
+  left: 8px;
+  right: 8px;
+  width: auto;
+  bottom: calc(100% + 6px);
+}
+
+.picker-body {
+  padding: 10px;
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.picker-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.picker-body::-webkit-scrollbar-thumb {
+  background-color: #cccccc;
+  border-radius: 4px;
+}
+
+/* Lưới cho Emoji (kích thước nhỏ ~45px) */
+.emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+  gap: 8px;
+  justify-items: center;
+  align-items: center;
+}
+
+/* Lưới cho Sticker (kích thước lớn ~68px) */
+.sticker-pack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 8px;
+  justify-items: center;
+  align-items: center;
+}
+
+/* Kích thước từng tấm sticker */
+.sticker-pack-item {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 4px;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.sticker-pack-item:hover {
+  transform: scale(1.12);
+  background-color: #f0f2f5;
+}
+
+.picker-body-mini {
+  padding: 8px;
+  max-height: 210px;
+  /* Tránh chạm/cắt sát header của cửa sổ 430px */
+}
+
+/* Hiển thị đều 4 sticker/hàng trong MiniChat */
+.sticker-pack-grid-mini {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.sticker-pack-item-mini {
+  width: 60px;
+  height: 60px;
 }
 
 /* Phần Tiêu đề bảng */
@@ -228,6 +350,7 @@
 .picker-content::-webkit-scrollbar {
   width: 6px;
 }
+
 .picker-content::-webkit-scrollbar-thumb {
   background-color: #ccc;
   border-radius: 4px;
@@ -256,8 +379,10 @@
 
 /* Hiệu ứng khi rê chuột vào icon */
 .sticker-item:hover {
-  transform: scale(1.2); /* Phóng to nhẹ */
-  background-color: #f0f2f5; /* Thêm nền xám nhạt như Facebook */
+  transform: scale(1.2);
+  /* Phóng to nhẹ */
+  background-color: #f0f2f5;
+  /* Thêm nền xám nhạt như Facebook */
 }
 
 .editableInput {
@@ -275,8 +400,10 @@
   padding: 8px;
   line-height: 1.4;
   font-size: 15px;
-  text-align: left; /* Đảm bảo căn trái */
-  display: block; /* Đổi thành block để nó chiếm hết chiều rộng và padding hoạt động tốt */
+  text-align: left;
+  /* Đảm bảo căn trái */
+  display: block;
+  /* Đổi thành block để nó chiếm hết chiều rộng và padding hoạt động tốt */
 }
 
 /* Tạo Placeholder giả bằng CSS khi thẻ div rỗng */
@@ -286,4 +413,22 @@
   pointer-events: none;
   /* Đổi thành inline-block để placeholder không bị rớt dòng */
   display: inline-block;
+}
+
+/* component/chat/MessageInput/MessageInput.module.css */
+.read-only-container {
+  padding: 16px;
+  background-color: #f1f3f5;
+  border-top: 1px solid #e4e6eb;
+  text-align: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.read-only-text {
+  font-size: 14px;
+  color: #868e96;
+  font-weight: 500;
+  font-style: italic;
 }

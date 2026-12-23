@@ -2,7 +2,8 @@ const express = require("express");
 const router = express.Router();
 const sendMessage = require("../controller/chat/sendMessage");
 const getMessages = require("../controller/chat/getMessages");
-const authorize = require("../middleware/Authorization");
+const authorize = require("../middleware/authorize");
+const Authorization = require("../middleware/Authorization");
 const getConversations = require("../controller/chat/conversation/getConversations");
 const markAsRead = require("../controller/chat/markAsRead");
 const reactMessage = require("../controller/chat/reactMessage");
@@ -14,46 +15,46 @@ const toggleMuteConversation = require("../controller/chat/conversation/toggleMu
 const getRestrictedConversations = require("../controller/chat/conversation/getRestrictedConversations");
 const toggleRestrictConversation = require("../controller/chat/conversation/toggleRestrictConversation");
 
-router.post("/send", authorize, sendMessage.sendMessage);
-router.get("/conversations", authorize, getConversations.getConversations);
-router.get("/messages/:conversationId", authorize, getMessages.getMessages);
-router.put("/mark-read/:conversationId", authorize, markAsRead.markAsRead);
-router.post("/react", authorize, reactMessage.reactMessage);
+router.post("/send", Authorization, authorize("user", "admin"), sendMessage.sendMessage);
+router.get("/conversations", Authorization, authorize("user", "admin"), getConversations.getConversations);
+router.get("/messages/:conversationId", Authorization, authorize("user", "admin"), getMessages.getMessages);
+router.put("/mark-read/:conversationId", Authorization, authorize("user", "admin"), markAsRead.markAsRead);
+router.post("/react", Authorization, authorize("user", "admin"), reactMessage.reactMessage);
 router.put(
   "/delete-message/:messageId",
-  authorize,
+  Authorization, authorize("user"),
   deleteMessage.deleteMessage,
 );
 router.put(
   "/revoke-message/:messageId",
-  authorize,
+  Authorization, authorize("user"),
   revokeMessage.revokeMessage,
 );
 router.put(
   "/delete-conversation/:conversationId",
-  authorize,
+  Authorization, authorize('user'),
   deleteConversation.deleteConversation,
 );
 router.get(
   "/conversation-images/:conversationId",
-  authorize,
+  Authorization, authorize("user"),
   getConversationImages.getConversationImages,
 );
 
 router.put(
   "/toggle-mute/:conversationId",
-  authorize,
+  Authorization, authorize("user"),
   toggleMuteConversation.toggleMuteConversation,
 );
 
 router.get(
   "/restricted-conversations",
-  authorize,
+  Authorization, authorize("user"),
   getRestrictedConversations.getRestrictedConversations,
 );
 router.put(
   "/toggle-restrict/:conversationId",
-  authorize,
+  Authorization, authorize("user"),
   toggleRestrictConversation.toggleRestrictConversation,
 );
 

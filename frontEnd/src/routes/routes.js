@@ -7,7 +7,12 @@ import Friends from "../pages/friendpage/friendspage";
 import Chat from "../pages/chat/chatpage";
 import FriendProfilePage from "../pages/FriendProfilePage/FriendProfilePage";
 import StreakPage from "../pages/StreakPage/StreakPage";
-
+import MyProfilePage from "../pages/MyProfilePage/MyProfilePage";
+import EditProfilePage from "../pages/EditProfilePage/EditProfilePage";
+import SettingsPage from "../pages/SettingsPage/SettingsPage";
+import PostPage from "../pages/PostPage/PostPage";
+import StickerPackDetailPage from "../pages/StickerPackDetailPage/StickerPackDetailPage";
+import AdminRoutes from "./AdminRoutes";
 const routes = [
   {
     path: "/",
@@ -50,10 +55,44 @@ const routes = [
     Element: <StreakPage />,
     isHeader: true,
   },
+
   {
     path: "friend/:id",
     Element: <FriendProfilePage />,
     isHeader: true, // Hiển thị kèm Header (thanh điều hướng)
+  },
+
+  {
+    path: "profile",
+    Element: <MyProfilePage />,
+    isHeader: true,
+  },
+
+  {
+    path: "edit-profile",
+    Element: <EditProfilePage />,
+    isHeader: true,
+  },
+  {
+    path: "settings",
+    Element: <SettingsPage />,
+    isHeader: true,
+  },
+  {
+    path: "post/:id",
+    Element: <PostPage />,
+    isHeader: true, // Hiển thị Header
+  },
+  {
+    path: "admin/*",
+    Element: <AdminRoutes />,
+    isHeader: false, // Đặt false nếu bạn định làm Sidebar/Header riêng cho Admin
+  },
+
+  {
+    path: "sticker-pack/:packId",
+    Element: <StickerPackDetailPage />,
+    isHeader: true,
   },
 ];
 

@@ -43,27 +43,35 @@
   font-size: 14px;
   line-height: 1.4;
   word-wrap: break-word;
-  display: flex; /* Thêm flex */
-  flex-direction: column; /* Xếp dọc nội dung chữ và thời gian */
-  min-width: 55px; /* Đảm bảo bong bóng đủ rộng để chứa thời gian dù text rất ngắn */
+  display: flex;
+  /* Thêm flex */
+  flex-direction: column;
+  /* Xếp dọc nội dung chữ và thời gian */
+  min-width: 55px;
+  /* Đảm bảo bong bóng đủ rộng để chứa thời gian dù text rất ngắn */
 }
 
 /* Định dạng cho thời gian bên trong bong bóng */
 .msgTimeInside {
-  font-size: 10px; /* Chữ siêu nhỏ */
-  margin-top: 4px; /* Cách chữ phía trên một chút */
-  user-select: none; /* Không cho phép bôi đen thời gian */
+  font-size: 10px;
+  /* Chữ siêu nhỏ */
+  margin-top: 4px;
+  /* Cách chữ phía trên một chút */
+  user-select: none;
+  /* Không cho phép bôi đen thời gian */
 }
 
 /* Màu thời gian cho tin nhắn của MÌNH (trên nền xanh #8ef0d7) */
 .myMsg .msgTimeInside {
-  color: rgba(0, 0, 0, 0.5); /* Đen mờ 50% để nổi bật trên nền xanh */
+  color: rgba(0, 0, 0, 0.5);
+  /* Đen mờ 50% để nổi bật trên nền xanh */
   text-align: end;
 }
 
 /* Màu thời gian cho tin nhắn của NGƯỜI KHÁC (trên nền trắng/xám) */
 .otherMsg .msgTimeInside {
-  color: #8e8e93; /* Xám nhạt */
+  color: #8e8e93;
+  /* Xám nhạt */
   text-align: start;
 }
 
@@ -87,8 +95,10 @@
 .messageStatus {
   display: flex;
   align-items: center;
-  margin-top: 4px; /* Tạo một khoảng cách nhỏ từ bong bóng xuống avatar trạng thái */
-  height: 14px; /* Fix chiều cao để UI không bị giật mạn khi chuyển đổi trạng thái */
+  margin-top: 4px;
+  /* Tạo một khoảng cách nhỏ từ bong bóng xuống avatar trạng thái */
+  height: 14px;
+  /* Fix chiều cao để UI không bị giật mạn khi chuyển đổi trạng thái */
 }
 
 /* Định dạng chung cho cả 3 loại Avatar trạng thái */
@@ -97,7 +107,8 @@
   height: 14px;
   border-radius: 50%;
   object-fit: cover;
-  transition: all 0.4s ease; /* Chuyển đổi trạng thái mượt mà */
+  transition: all 0.4s ease;
+  /* Chuyển đổi trạng thái mượt mà */
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
   display: block;
 }
@@ -125,23 +136,31 @@
   0% {
     transform: scale(0.8);
   }
+
   50% {
     transform: scale(1.1);
   }
+
   100% {
     transform: scale(1);
   }
 }
+
 /* Thanh hiển thị thời gian ngăn cách giữa các cuộc hội thoại (cách 30 phút) */
 .timeSeparator {
   text-align: center;
   font-size: 12px;
-  color: #8e8e93; /* Màu xám nhạt để không bị chói mắt */
-  margin: 20px 0 16px 0; /* Tạo khoảng trống ở trên và dưới */
-  user-select: none; /* Không cho phép bôi đen */
-  width: 100%; /* Căn giữa màn hình */
+  color: #8e8e93;
+  /* Màu xám nhạt để không bị chói mắt */
+  margin: 20px 0 16px 0;
+  /* Tạo khoảng trống ở trên và dưới */
+  user-select: none;
+  /* Không cho phép bôi đen */
+  width: 100%;
+  /* Căn giữa màn hình */
   font-weight: 500;
 }
+
 /* ... (Giữ nguyên phần code cũ của bạn ở trên) ... */
 
 /* =========================================================
@@ -178,6 +197,7 @@
 .myMsg .status-wrapper {
   left: 8px;
 }
+
 .otherMsg .status-wrapper {
   right: 46px;
 }
@@ -188,11 +208,13 @@
 
 .typingIndicator {
   display: flex;
-  align-items: flex-end; /* Căn avatar và bong bóng ở dưới cùng */
+  align-items: flex-end;
+  /* Căn avatar và bong bóng ở dưới cùng */
   margin-bottom: 12px;
   max-width: 70%;
   align-self: flex-start;
-  animation: fadeIn 0.3s ease-in-out; /* Hiệu ứng mờ dần khi xuất hiện */
+  animation: fadeIn 0.3s ease-in-out;
+  /* Hiệu ứng mờ dần khi xuất hiện */
 }
 
 /* Kích thước avatar của người đang gõ */
@@ -206,13 +228,16 @@
 
 /* Bong bóng chứa 3 dấu chấm */
 .typingDots {
-  background-color: #f0f0f0; /* Màu nền xám nhạt giống bong bóng người khác gửi */
+  background-color: #f0f0f0;
+  /* Màu nền xám nhạt giống bong bóng người khác gửi */
   padding: 12px 16px;
   border-radius: 18px;
   display: flex;
   align-items: center;
-  gap: 4px; /* Khoảng cách giữa các dấu chấm */
-  height: 38px; /* Cố định chiều cao bong bóng */
+  gap: 4px;
+  /* Khoảng cách giữa các dấu chấm */
+  height: 38px;
+  /* Cố định chiều cao bong bóng */
   box-sizing: border-box;
 }
 
@@ -221,7 +246,8 @@
   display: block;
   width: 6px;
   height: 6px;
-  background-color: #90949c; /* Màu xám tối cho dấu chấm */
+  background-color: #90949c;
+  /* Màu xám tối cho dấu chấm */
   border-radius: 50%;
   /* Gọi hiệu ứng nhấp nháy lượn sóng */
   animation: typingBounce 1.4s infinite ease-in-out both;
@@ -246,12 +272,14 @@
 
 /* Hiệu ứng bong bóng nảy lên xuống và to nhỏ */
 @keyframes typingBounce {
+
   0%,
   80%,
   100% {
     transform: scale(0.6);
     opacity: 0.4;
   }
+
   40% {
     transform: scale(1.1) translateY(-3px);
     opacity: 1;
@@ -264,6 +292,7 @@
     opacity: 0;
     transform: translateY(10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -275,8 +304,10 @@
    ========================================================= */
 
 .replyQuote {
-  background-color: rgba(0, 0, 0, 0.06); /* Nền mờ nhẹ nhàng */
-  border-left: 3px solid #0084ff; /* Vạch màu xanh lam phân cách */
+  background-color: rgba(0, 0, 0, 0.06);
+  /* Nền mờ nhẹ nhàng */
+  border-left: 3px solid #0084ff;
+  /* Vạch màu xanh lam phân cách */
   padding: 8px 10px;
   border-radius: 8px;
   margin-bottom: 6px;
@@ -292,7 +323,8 @@
 }
 
 .replyQuote:hover {
-  opacity: 0.8; /* Cảm giác bấm được khi hover chuột */
+  opacity: 0.8;
+  /* Cảm giác bấm được khi hover chuột */
 }
 
 /* Tên người được trả lời */
@@ -301,18 +333,21 @@
   font-size: 11px;
   font-weight: 700;
   margin-bottom: 4px;
-  color: #0084ff; /* Màu xanh nổi bật cho tên */
+  color: #0084ff;
+  /* Màu xanh nổi bật cho tên */
 }
 
 .myMsg .replyQuoteName {
-  color: rgba(0, 0, 0, 0.6); /* Tránh chói màu trên nền xanh */
+  color: rgba(0, 0, 0, 0.6);
+  /* Tránh chói màu trên nền xanh */
 }
 
 /* Nội dung tin nhắn bị trích dẫn */
 .replyQuoteText {
   margin: 0;
   font-size: 13px;
-  opacity: 0.75; /* Chữ hơi mờ để phân biệt với tin nhắn chính */
+  opacity: 0.75;
+  /* Chữ hơi mờ để phân biệt với tin nhắn chính */
 
   /* Cụm này giúp nội dung nếu dài quá 2 dòng sẽ tự động thêm dấu ... */
   display: -webkit-box;
@@ -322,21 +357,95 @@
   word-wrap: break-word;
 }
 
-.msgImageContainer {
-  margin: -4px -4px 4px -4px; /* Giãn ảnh sát lề bong bóng nếu muốn, hoặc chỉnh margin phù hợp */
-  overflow: hidden;
-  border-radius: 8px;
-}
 
-.msgImage {
+/* Wrapper chung để căn chỉnh ảnh/sticker và bubble theo đúng phía */
+.messageStack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   max-width: 100%;
-  max-height: 300px; /* Giới hạn chiều cao để không chiếm quá nhiều màn hình */
-  display: block;
-  object-fit: cover; /* Đảm bảo ảnh không bị méo */
-  cursor: pointer;
-  transition: opacity 0.2s;
 }
 
-.msgImage:hover {
-  opacity: 0.9;
+.myStack {
+  align-items: flex-end;
+}
+
+.mediaOnlyWrapper,
+.mixedWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.myMsg .mediaOnlyWrapper,
+.myMsg .mixedWrapper {
+  align-items: flex-end;
+}
+
+.otherMsg .mediaOnlyWrapper,
+.otherMsg .mixedWrapper {
+  align-items: flex-start;
+}
+
+/* Khung chứa ảnh/sticker không có nền hay viền bubble */
+.mediaBox {
+  position: relative;
+  display: inline-block;
+  max-width: 260px;
+}
+
+/* Ảnh thường gửi độc lập (kiểu Messenger/Zalo) */
+.msgImageStandalone {
+  display: block;
+  max-width: 100%;
+  max-height: 300px;
+  border-radius: 14px;
+  object-fit: cover;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+  /* Viền siêu mảnh giúp ảnh nền trắng vẫn tách bạch với nền chat trắng */
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.msgImageStandalone:hover {
+  opacity: 0.92;
+}
+
+/* Sticker (không bo góc, không viền, giữ nguyên nền trong suốt) */
+.stickerBox {
+  max-width: 140px;
+}
+
+.msgSticker {
+  display: block;
+  width: 130px;
+  height: 130px;
+  object-fit: contain;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+/* Thời gian hiển thị ngay dưới ảnh/sticker */
+.msgTimeOutside {
+  font-size: 10px;
+  color: #8e8e93;
+  user-select: none;
+  margin-top: 2px;
+  padding: 0 4px;
+}
+
+/* Vị trí badge reaction cho ảnh/sticker */
+.mediaStatusWrapper {
+  bottom: -8px;
+}
+
+.myMsg .mediaStatusWrapper {
+  left: 4px;
+}
+
+.otherMsg .mediaStatusWrapper {
+  right: 4px;
 }

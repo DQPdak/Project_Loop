@@ -6,12 +6,15 @@ import styles from "./FriendProfilePage.module.css";
 
 // Services & Components
 import { getUserbyId } from "../../services/User/getUserbyId";
+import { getFriendStreakLeaderboard, getPointsLeaderboard } from "../../services/streak/streakServices";
 import { useGetPost } from "../../hooks/getpost";
 import ProfileHeader from "../../component/user/ProfileHeader/ProfileHeader";
 import ProfileActions from "../../component/user/ProfileActions/ProfileActions"; // Tái sử dụng ProfileActions
+import ProfileInfoCard from "../../component/user/ProfileInfoCard/ProfileInfoCard";
 import PostCard from "../../component/post/postItem/PostCard"; // Tái sử dụng PostCard
 import Loading from "../../component/Loading/Loading";
 import { setPosts } from "../../redux/postSlice";
+
 const cx = classNames.bind(styles);
 
 function FriendProfilePage() {
@@ -23,6 +26,7 @@ function FriendProfilePage() {
 
   const [friendData, setFriendData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [friendStreak, setFriendStreak] = useState(0); // Chuỗi nhắn tin với bạn này
 
   const navigate = useNavigate();
 
@@ -31,30 +35,51 @@ function FriendProfilePage() {
     currentUser?._id,
   );
 
+  const [friendPointsData, setFriendPointsData] = useState({ points: 0, rank: null });
+
   useEffect(() => {
     if (fetchedPosts && fetchedPosts.length > 0) {
       dispatch(setPosts(fetchedPosts));
     }
   }, [fetchedPosts, dispatch]);
 
-  // Lấy thông tin bạn bè
+  // Lấy thông tin bạn bè và streak
   useEffect(() => {
     if (!currentUser || !currentUser._id) return;
     const fetchFriendInfo = async () => {
       setLoading(true);
       try {
-        const res = await getUserbyId(id);
+        const [res, leaderboardRes, pointsRes] = await Promise.all([
+          getUserbyId(id),
+          getFriendStreakLeaderboard(),
+          getPointsLeaderboard(),
+        ]);
 
+        // Thay thế đoạn kiểm tra cũ bằng đoạn này:
         const isFriend = res.friends?.some(
-          (friendId) => String(friendId) === String(currentUser?._id),
+          (friend) => String(friend._id || friend) === String(currentUser?._id)
         );
 
         if (res && isFriend) {
           setFriendData(res);
-          console.log("Thông tin bạn bè:", res);
+
+          // Tìm streak của bạn này trong leaderboard
+          if (leaderboardRes?.success && Array.isArray(leaderboardRes.data)) {
+            const entry = leaderboardRes.data.find(
+              (item) => String(item.userId) === String(id)
+            );
+            setFriendStreak(entry?.streak || 0);
+          }
+
+          if (pointsRes?.success && Array.isArray(pointsRes.data)) {
+            const sorted = [...pointsRes.data].sort((a, b) => (b.points || 0) - (a.points || 0));
+            const index = sorted.findIndex((item) => String(item.userId) === String(id));
+            if (index !== -1 && index < 100) {
+              setFriendPointsData({ points: sorted[index].points, rank: index + 1 });
+            }
+          }
         } else {
           navigate("/home");
-          console.warn("Người dùng không phải là bạn bè hoặc không tồn tại.");
         }
       } catch (error) {
         console.error("Lỗi fetch user:", error);
@@ -90,7 +115,14 @@ function FriendProfilePage() {
     0,
   );
 
-  const stats = { totalFriends, totalPosts, totalReactions, totalComments };
+  const stats = {
+    totalFriends, totalPosts, totalReactions, totalComments, points: friendPointsData.points,
+    rank: friendPointsData.rank
+  };
+
+  const safeProfile = (friendData?.profile && typeof friendData.profile === "object")
+    ? friendData.profile
+    : {};
 
   return (
     <div className={cx("profile-layout")}>
@@ -98,6 +130,15 @@ function FriendProfilePage() {
         <ProfileHeader friendData={friendData} stats={stats} />
         <ProfileActions friendData={friendData} currentUser={currentUser} />
       </div>
+
+      {/* Thông tin cá nhân: chỉ hiện nếu có profile */}
+      <ProfileInfoCard
+        profile={safeProfile}
+        isOwner={false}
+        streak={friendStreak}
+        posts={friendPosts}
+        currentUser={currentUser}
+      />
 
       <div className={cx("feed-section")}>
         <div className={cx("feed-header")}>

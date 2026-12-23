@@ -3,26 +3,27 @@ const Message = require("../../model/Message.Model");
 const Block = require("../../model/Block.Model");
 const { getIO, getOnlineUsers } = require("../../config/socker");
 const { completeTaskForUser } = require("../../utils/streakHelper");
-
+const sendPushNotification = require("../../utils/sendPushNotification");
+const { validateAdminChatPermission } = require("../../utils/AdminChat/adminChatValidation");
 // ── Tính streak nhắn tin cho 1 conversation ──────────────────
 const updateConversationStreak = async (conversation, senderId) => {
-  const now   = new Date();
+  const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
   let trackingDate = conversation.currentTrackingDate
     ? new Date(
-        conversation.currentTrackingDate.getFullYear(),
-        conversation.currentTrackingDate.getMonth(),
-        conversation.currentTrackingDate.getDate()
-      )
+      conversation.currentTrackingDate.getFullYear(),
+      conversation.currentTrackingDate.getMonth(),
+      conversation.currentTrackingDate.getDate()
+    )
     : null;
 
   let lastIncDate = conversation.streakLastIncrementedDate
     ? new Date(
-        conversation.streakLastIncrementedDate.getFullYear(),
-        conversation.streakLastIncrementedDate.getMonth(),
-        conversation.streakLastIncrementedDate.getDate()
-      )
+      conversation.streakLastIncrementedDate.getFullYear(),
+      conversation.streakLastIncrementedDate.getMonth(),
+      conversation.streakLastIncrementedDate.getDate()
+    )
     : null;
 
   // Nếu qua ngày mới
@@ -39,12 +40,15 @@ const updateConversationStreak = async (conversation, senderId) => {
       conversation.streak = 0;
     }
 
-    // Reset bộ đếm cho ngày hôm nay
+    // Reset bộ đếm cho ngày hôm nay, bắt đầu với người gửi hiện tại
     conversation.currentTrackingDate = today;
     conversation.participantsChattedToday = [senderId];
   } else {
     // Nếu vẫn trong cùng một ngày
-    if (!conversation.participantsChattedToday.includes(senderId)) {
+    // Dùng .toString() để so sánh đúng giữa string và ObjectId của MongoDB
+    const alreadyTracked = conversation.participantsChattedToday
+      .some((id) => id.toString() === senderId.toString());
+    if (!alreadyTracked) {
       conversation.participantsChattedToday.push(senderId);
     }
   }
@@ -75,6 +79,11 @@ exports.sendMessage = async (req, res) => {
     let conversation = await Conversation.findOne({
       participants: { $all: [senderId, receiverId] },
     });
+
+    const permission = validateAdminChatPermission(conversation, req.user.role);
+    if (!permission.isAllowed) {
+      return res.status(403).json({ success: false, message: permission.message });
+    }
     // kiểm tra xem cuộc trò chuyện có bị chặn không
     const blockRelation = await Block.findOne({
       $or: [
@@ -123,10 +132,10 @@ exports.sendMessage = async (req, res) => {
 
     // ── Auto-complete nhiệm vụ ────────────────────────────────
     // Task 1: Nhắn tin cho 1 người bạn (20 điểm)
-    completeTaskForUser(senderId, 1).catch(() => {});
+    completeTaskForUser(senderId, 1).catch(() => { });
     // Task 6: Nhắn tin 7 ngày liên tiếp (200 điểm) — nếu streak >= 7
     if ((conversation.streak || 0) >= 7) {
-      completeTaskForUser(senderId, 6).catch(() => {});
+      completeTaskForUser(senderId, 6).catch(() => { });
     }
     //socket.io sẽ lắng nghe sự kiện "newMessage" và gửi tin nhắn mới đến người nhận
     const io = getIO();
@@ -150,19 +159,27 @@ exports.sendMessage = async (req, res) => {
       conversation.restrictedBy.includes(receiverId);
 
     if (onlineUsers[receiverId]) {
-      // Nhớ populate thêm phần replyTo để hiển thị nội dung tin bị reply
-
       io.to(onlineUsers[receiverId]).emit("newMessage", {
         conversationId: conversation._id,
         message: populatedMessage,
         isRestricted: isRestricted,
+        streak: conversation.streak,  // Gửi streak để FE cập nhật real-time
       });
+    } else {
+      // GỌI HÀM Ở ĐÂY NẾU USER OFFLINE
+      await sendPushNotification(
+        receiverId,
+        `${populatedMessage.senderId.name}`,
+        `${text}`,
+        "/chat"
+      );
     }
     // This emit is used to update the last message in the conversation list for the sender
     if (onlineUsers[senderId]) {
       io.to(onlineUsers[senderId]).emit("updateLastMessage", {
         conversationId: conversation._id,
         message: populatedMessage,
+        streak: conversation.streak,  // Gửi streak để FE cập nhật real-time
       });
     }
 

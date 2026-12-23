@@ -18,7 +18,6 @@ function FriendsList({ currentUserId, userData }) {
   // Kiểm tra trạng thái online dựa trên ID nằm trong userData
   const isOnline = onlineUsers.includes(userData._id);
   const conversations = useSelector((state) => state.chat.ConversationList);
-
   const navigate = useNavigate();
 
   const handleGoToProfile = () => {
@@ -79,7 +78,7 @@ function FriendsList({ currentUserId, userData }) {
         <MessageCircleMore />
       </button>
 
-      <button className={cx("removeButton")} onClick={() => setOpen(true)}>
+      <button className={cx("removeButton")} onClick={(e) => { e.stopPropagation(); setOpen(true) }}>
         <UserRoundX />
       </button>
 

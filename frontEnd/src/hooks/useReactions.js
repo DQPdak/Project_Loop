@@ -1,27 +1,25 @@
 // Đường dẫn: src/hooks/useReactions.js
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
+import { useCustomEmojis } from "./useCustomEmojis";
+
+const REACTION_TYPES = ["like", "love", "haha", "wow", "sad", "angry"];
 
 export const useReactions = () => {
-  // Bọc đường dẫn vào trong require() để Webpack nạp ảnh
+  const { emojiMap } = useCustomEmojis();
+
   const reactions = useMemo(
-    () => [
-      { type: "like", icon: require("../asset/images/emojis/emoji-like.png") },
-      { type: "love", icon: require("../asset/images/emojis/emoji-love.png") },
-      { type: "haha", icon: require("../asset/images/emojis/emoji-haha.png") },
-      { type: "wow", icon: require("../asset/images/emojis/emoji-wow.png") },
-      { type: "sad", icon: require("../asset/images/emojis/emoji-sad.png") },
-      {
-        type: "angry",
-        icon: require("../asset/images/emojis/emoji-angry.png"),
-      },
-    ],
-    [],
+    () =>
+      REACTION_TYPES.map((type) => ({
+        type,
+        icon: emojiMap?.[`emoji-${type}`],
+      })),
+    [emojiMap]
   );
 
-  // This function allows you to get a reaction object by its type, returning null if not found
-  const getReactionByType = (type) => {
-    return reactions.find((r) => r.type === type) || null;
-  };
+  const getReactionByType = useCallback(
+    (type) => reactions.find((r) => r.type === type) || null,
+    [reactions]
+  );
 
   return { reactions, getReactionByType };
 };

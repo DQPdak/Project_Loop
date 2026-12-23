@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import socket from "../socker";
 import {
@@ -31,35 +31,99 @@ import {
   updateBlockStatusRealtime,
   moveConversationToBlocked,
   removeConversationFromBlocked,
+  removeConversationInState,
+  updateConversationStatus,
 } from "../redux/chatSlice";
 
+import { clearUser } from "../redux/userSlice";
+
+
 import { useLocation } from "react-router-dom";
+import { usePlaySound } from "./usePlaySound";
+
+import { addNotification } from "../redux/notificationSlice";
 
 function SocketManager() {
   const currentUser = useSelector((state) => state.user.user);
   const dispatch = useDispatch();
-
+  const { playSound } = usePlaySound();
   const location = useLocation();
+
 
   const conversationList = useSelector((state) => state.chat.ConversationList);
   const activeConversationId = useSelector(
     (state) => state.chat.activeConversationId,
   );
 
+  const miniChat = useSelector((state) => state.chat.miniChat);
+
   const restrictedConversationList = useSelector(
     (state) => state.chat.RestrictedConversationList,
   );
 
+  const [message, setMessage] = useState("");
+  const [success, setSuccess] = useState(false);
+  const [fadeOut, setFadeOut] = useState(false);
+
+  const notiSettings = useSelector((state) => state.user.notificationSettings);
+  const settingsRef = useRef(notiSettings);
+  const lastPlayedMessageIdRef = useRef(new Set());
+
+  const activeStateRef = useRef({ activeConversationId, pathname: location.pathname, miniChat })
+
   useEffect(() => {
-    socket.on("testEvent", (data) => {
-      alert(`Nhận testEvent: ${data.msg}`);
-    });
+    activeStateRef.current = { activeConversationId, pathname: location.pathname, miniChat };
+  }, [activeConversationId, location.pathname, miniChat]);
+
+  useEffect(() => {
+    settingsRef.current = notiSettings;
+  }, [notiSettings]);
+
+  useEffect(() => {
+    if (message) {
+      const timer = setTimeout(() => {
+        setFadeOut(true);
+      }, 2500);
+      const removeTimer = setTimeout(() => {
+        setMessage("");
+        setFadeOut(false);
+      }, 3000);
+      return () => {
+        clearTimeout(timer);
+        clearTimeout(removeTimer);
+      };
+    }
+  }, [message]);
+
+  useEffect(() => {
 
     if (currentUser?._id) {
       socket.emit("register", currentUser._id);
 
-      socket.on("friendRemoved", ({ by }) => {
+      socket.on("forceLogout", (data) => {
+        const currentDeviceId = localStorage.getItem("deviceId");
+
+        if (currentDeviceId && data.deviceId === currentDeviceId) {
+          setMessage("Thiết bị này vừa bị đăng xuất từ xa!");
+          setSuccess(false);
+
+          dispatch(clearUser());
+          localStorage.removeItem("token");
+          localStorage.removeItem("userData");
+
+          // Đợi thông báo biến mất rồi chuyển hướng
+          setTimeout(() => {
+            window.location.href = "/";
+          }, 3000);
+        }
+      });
+
+      socket.on("friendRemoved", ({ by, conversationId }) => {
         dispatch(removeFriend(by));
+        // Xóa luôn conversation bên phía người bị xóa
+        if (conversationId) {
+          dispatch(removeConversationInState(conversationId));
+        }
       });
 
       socket.on("friendRequestReceived", ({ senderInfo }) => {
@@ -136,6 +200,12 @@ function SocketManager() {
       });
       socket.on("createPost", ({ post }) => {
         dispatch(addPost(post));
+        const currentSettings = settingsRef.current;
+        if (currentSettings?.postSound?.enabled) {
+          const sound = currentSettings.postSound.soundType || "Am_1";
+          const volume = currentSettings.postSound.volume || 0.8;
+          playSound(sound, volume);
+        }
       });
 
       socket.on("Deletepost", ({ postid }) => {
@@ -155,7 +225,7 @@ function SocketManager() {
         }
       });
 
-      socket.on("newMessage", ({ conversationId, message, isRestricted }) => {
+      socket.on("newMessage", ({ conversationId, message, isRestricted, streak }) => {
         const conversation =
           conversationList.find(
             (conv) => String(conv._id) === String(conversationId),
@@ -168,7 +238,7 @@ function SocketManager() {
         const finalIsRestricted =
           isRestricted || conversation?.restrictedBy?.includes(currentUser._id);
         const isChatpage = location.pathname.startsWith("/chat");
-
+        const isMyMessage = String(message.senderId?._id || message.senderId) === String(currentUser._id);
         dispatch(addMessage({ conversationId, message }));
 
         if (!finalIsRestricted) {
@@ -177,11 +247,12 @@ function SocketManager() {
               updateLastMessage({
                 conversationId,
                 message,
+                streak,
                 reorder: false,
               }),
             );
           } else {
-            dispatch(updateLastMessage({ conversationId, message }));
+            dispatch(updateLastMessage({ conversationId, message, streak }));
           }
 
           if (message.senderId) {
@@ -194,14 +265,26 @@ function SocketManager() {
             );
           }
 
+          if (!isMyMessage && !isMuted) {
+            const currentSettings = settingsRef.current;
+
+            // Chốt chặn kiểm tra: Khác ID tin nhắn vừa phát thì mới cho kêu
+            if (
+              currentSettings?.messageSound?.enabled &&
+              lastPlayedMessageIdRef.current !== message._id
+            ) {
+              lastPlayedMessageIdRef.current = message._id; // Cập nhật ID tin nhắn
+              const sound = currentSettings.messageSound.soundType || "Am_2";
+              const volume = currentSettings.messageSound.volume || 0.5;
+              playSound(sound, volume);
+            }
+          }
+
           if (!isChatpage && !isMuted) {
-            // Lấy người dùng còn lại trong conversation
-            // GIỐNG HỆT CÁCH MiniChatPortal ĐANG LÀM
             const otherUser = conversation?.participants?.find(
               (p) => String(p._id) !== String(currentUser._id),
             );
 
-            // Chỉ mở MiniChat nếu tìm được user
             if (otherUser) {
               dispatch(
                 OpenMiniChat({
@@ -215,12 +298,16 @@ function SocketManager() {
         }
       });
       // This event is listens for forwarded messages and updates the last message,
-      socket.on("updateLastMessage", ({ conversationId, message }) => {
-        dispatch(updateLastMessage({ conversationId, message }));
+      socket.on("updateLastMessage", ({ conversationId, message, streak }) => {
+        dispatch(updateLastMessage({ conversationId, message, streak }));
       });
 
       socket.on("UpdateReactionMessage", (data) => {
         dispatch(UpdateReactionMessage(data));
+        const currentSettings = settingsRef.current;
+        if (currentSettings?.messageSound?.enabled) {
+          playSound(currentSettings.messageSound.soundType || "Am_2", currentSettings.messageStatusSound.volume || 0.5);
+        }
       });
 
       socket.on("messageRead", ({ conversationId, readerId }) => {
@@ -232,11 +319,46 @@ function SocketManager() {
             currentUserId: readerId,
           }),
         );
+
+        const { activeConversationId: currentActiveId, pathname, miniChat: currentMiniChat } = activeStateRef.current;
+
+        const isChatpage = pathname.startsWith("/chat");
+        const isViewingMainChat = isChatpage && String(currentActiveId) === String(conversationId);
+
+        const isViewingMiniChat = currentMiniChat.some(
+          (c) => String(c.conversationId) === String(conversationId) && c.isWindowOpen
+        );
+
+        if (isViewingMainChat || isViewingMiniChat) {
+          const currentSettings = settingsRef.current;
+          if (currentSettings?.messageStatusSound?.enabled) {
+            const sound = currentSettings.messageStatusSound.soundType || "Am_2";
+            const volume = currentSettings.messageStatusSound.volume || 0.5;
+            playSound(sound, volume);
+          }
+        }
       });
 
       // LẮNG NGHE TYPING
       socket.on("userTyping", ({ conversationId }) => {
         dispatch(setTyping({ conversationId, isTyping: true }));
+
+        const { activeConversationId: currentActiveId, pathname, miniChat: currentMiniChat } = activeStateRef.current;
+
+        const isChatpage = pathname.startsWith("/chat");
+        const isViewingMainChat = isChatpage && String(currentActiveId) === String(conversationId);
+
+        const isViewingMiniChat = currentMiniChat.some(
+          (c) => String(c.conversationId) === String(conversationId) && c.isWindowOpen
+        );
+        if (isViewingMainChat || isViewingMiniChat) {
+          const currentSettings = settingsRef.current;
+          if (currentSettings?.typingSound?.enabled) {
+            const sound = currentSettings.typingSound.soundType || "Am_3";
+            const volume = currentSettings.typingSound.volume || 0.3;
+            playSound(sound, volume);
+          }
+        }
       });
 
       socket.on("userStopTyping", ({ conversationId }) => {
@@ -265,9 +387,29 @@ function SocketManager() {
           }
         }
       });
+
+      socket.on("newNotification", (notification) => {
+        dispatch(addNotification(notification));
+
+        // Bạn có thể dùng usePlaySound ở đây để phát âm thanh thông báo
+        const currentSettings = settingsRef.current;
+        if (currentSettings?.defaultSound?.enabled) {
+          playSound(currentSettings.defaultSound.soundType || "ding", currentSettings.defaultSound.volume || 0.5);
+        }
+      });
+
+      socket.on("adminClosedChat", ({ conversationId }) => {
+        //Dispatch action vào chatSlice để cập nhật status = "closed"
+        dispatch(updateConversationStatus({ conversationId, status: 'closed' }));
+      });
+
+      socket.on("adminReopenedChat", ({ conversationId, status }) => {
+        dispatch(updateConversationStatus({ conversationId, status }));
+      });
     }
 
     return () => {
+      socket.off("forceLogout");
       socket.off("friendRemoved");
       socket.off("friendRequestReceived");
       socket.off("friendRequestAccepted");
@@ -289,6 +431,9 @@ function SocketManager() {
       socket.off("updateLastMessage");
       socket.off("messageRevoked");
       socket.off("blockStatusChanged");
+      socket.off("newNotification");
+      socket.off("adminClosedChat");
+      socket.off("adminReopenedChat");
     };
   }, [
     currentUser,
@@ -297,9 +442,22 @@ function SocketManager() {
     activeConversationId,
     conversationList,
     restrictedConversationList,
+    playSound,
   ]);
 
-  return null; // component này không render gì, chỉ để quản lý socket
+  return (
+    <>
+      {message && (
+        <div
+          className={`app-message ${success === false ? "app-message__err" : "app-message__ok"
+            } ${fadeOut ? "fade-out" : ""}`}
+        >
+          {message}
+        </div>
+      )}
+    </>
+  );
+
 }
 
 export default SocketManager;

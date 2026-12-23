@@ -1,0 +1,21 @@
+const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3001/api";
+
+export const getActiveEmojis = async () => {
+    try {
+        const token = localStorage.getItem("token");
+        const res = await fetch(`${API_URL}/emojis`, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+            },
+        })
+        return await res.json();
+    } catch (err) {
+        console.error("Lỗi tải danh sách Emojis còn hoạt động:", err);
+        return {
+            success: false,
+            message: "Lỗi kết nối server",
+        }
+    }
+}

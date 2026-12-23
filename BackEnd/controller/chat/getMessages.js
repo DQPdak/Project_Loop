@@ -1,4 +1,3 @@
-const { populate } = require("../../model/Conversation.Model");
 const Message = require("../../model/Message.Model");
 
 // API lấy nội dung tin nhắn của một cuộc trò chuyện với phân trang

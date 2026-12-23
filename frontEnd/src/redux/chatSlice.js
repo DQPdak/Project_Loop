@@ -60,7 +60,7 @@ const chatSlice = createSlice({
     },
     // Khi có tin nhắn mới (mình gửi hoặc người ta gửi), cập nhật lại "tin nhắn cuối" và đẩy người đó lên top 1
     updateLastMessage: (state, action) => {
-      const { conversationId, message, reorder = true } = action.payload;
+      const { conversationId, message, reorder = true, streak } = action.payload;
 
       // 1. TÌM TRONG DANH SÁCH BÌNH THƯỜNG
       const index = state.ConversationList.findIndex(
@@ -69,6 +69,10 @@ const chatSlice = createSlice({
 
       if (index !== -1) {
         state.ConversationList[index].lastMessage = message;
+        // Cập nhật streak real-time nếu backend gửi kèm
+        if (streak !== undefined) {
+          state.ConversationList[index].streak = streak;
+        }
         if (reorder) {
           const updatedConversation = state.ConversationList.splice(
             index,
@@ -90,6 +94,10 @@ const chatSlice = createSlice({
 
       if (restrictedIndex !== -1) {
         state.RestrictedConversationList[restrictedIndex].lastMessage = message;
+        // Cập nhật streak real-time nếu backend gửi kèm
+        if (streak !== undefined) {
+          state.RestrictedConversationList[restrictedIndex].streak = streak;
+        }
         if (reorder) {
           const updatedRestricted = state.RestrictedConversationList.splice(
             restrictedIndex,
@@ -105,6 +113,7 @@ const chatSlice = createSlice({
         _id: conversationId,
         participants: [message.senderId, state.activeReceiver].filter(Boolean),
         lastMessage: message,
+        streak: streak ?? 0,
         updatedAt: new Date().toISOString(),
       };
       state.ConversationList.unshift(newConversation);
@@ -250,6 +259,22 @@ const chatSlice = createSlice({
           });
         }
       }
+
+      // Cập nhật trạng thái "read" cho các tin nhắn đang hiển thị trong MiniChat
+      const miniChatIndex = state.miniChat.findIndex(
+        (c) => String(c.conversationId) === String(conversationId)
+      );
+      if (miniChatIndex !== -1) {
+        state.miniChat[miniChatIndex].message.forEach((msg) => {
+          const msgSenderId = msg.senderId?._id || msg.senderId;
+          if (
+            String(msgSenderId) !== String(currentUserId) &&
+            msg.status !== "read"
+          ) {
+            msg.status = "read";
+          }
+        });
+      }
     },
 
     UpdateReactionMessage: (state, action) => {
@@ -262,6 +287,18 @@ const chatSlice = createSlice({
         );
         if (msgIndex !== -1) {
           state.currentMessages[msgIndex].reactions = reactions;
+        }
+      }
+
+      const miniChatIndex = state.miniChat.findIndex(
+        (c) => String(c.conversationId) === String(conversationId)
+      );
+      if (miniChatIndex !== -1) {
+        const msgIndex = state.miniChat[miniChatIndex].message.findIndex(
+          (m) => String(m._id) === String(messageId)
+        );
+        if (msgIndex !== -1) {
+          state.miniChat[miniChatIndex].message[msgIndex].reactions = reactions;
         }
       }
     },
@@ -306,9 +343,20 @@ const chatSlice = createSlice({
         if (
           state.ConversationList[convIdex].lastMessage &&
           String(state.ConversationList[convIdex].lastMessage._id) ===
-            String(messageId)
+          String(messageId)
         ) {
           state.ConversationList[convIdex].lastMessage.isrevoked = true;
+        }
+      }
+      const miniChatIndex = state.miniChat.findIndex(
+        (c) => String(c.conversationId) === String(conversationId)
+      );
+      if (miniChatIndex !== -1) {
+        const msgIndex = state.miniChat[miniChatIndex].message.findIndex(
+          (m) => String(m._id) === String(messageId)
+        );
+        if (msgIndex !== -1) {
+          state.miniChat[miniChatIndex].message[msgIndex].isrevoked = true;
         }
       }
     },
@@ -418,8 +466,35 @@ const chatSlice = createSlice({
       );
       if (!exists) state.ConversationList.unshift(conversation);
     },
+  updateConversationStatus: (state, action) => {
+      const { conversationId, status } = action.payload;
+
+      // 1. Cập nhật trong danh sách hội thoại thường
+      const normalConv = state.ConversationList.find(
+        (c) => String(c._id) === String(conversationId)
+      );
+      if (normalConv) {
+        normalConv.status = status;
+      }
+
+      // 2. Cập nhật trong danh sách hạn chế (nếu có)
+      const restrictedConv = state.RestrictedConversationList.find(
+        (c) => String(c._id) === String(conversationId)
+      );
+      if (restrictedConv) {
+        restrictedConv.status = status;
+      }
+
+      // 3. Cập nhật trong MiniChat (nếu đang mở popup chat nhỏ)
+      const miniChatConv = state.miniChat.find(
+        (c) => String(c.conversationId) === String(conversationId)
+      );
+      if (miniChatConv) {
+        miniChatConv.status = status;
+      }
+    },
   },
-});
+})
 
 export const {
   setConversations,
@@ -448,6 +523,7 @@ export const {
   removeConversationFromBlocked,
   setBlockedConversations,
   ToggleMiniChatWindow,
+  updateConversationStatus,
 } = chatSlice.actions;
 
 export default chatSlice.reducer;

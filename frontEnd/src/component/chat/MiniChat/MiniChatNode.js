@@ -8,7 +8,7 @@ import {
   markConversationAsRead,
 } from "../../../redux/chatSlice";
 import { getMessages } from "../../../services/chat/getMessages";
-import { X, Minus } from "lucide-react";
+import { X, Minus, XCircle } from "lucide-react";
 import MessageInput from "../MessageInput/MessageInput";
 import { useEmojiParser } from "../../../hooks/useEmojiParser";
 import styles from "./MiniChat.module.css";
@@ -16,6 +16,8 @@ import MessageItem from "../MessageList/MessageItem";
 import TimeSeparator from "../MessageList/TimeSeparator";
 import { markAsRead } from "../../../services/chat/markAsRead";
 import classNames from "classnames/bind";
+import TypingIndicator from "../MessageList/TypingIndicator";
+import { useCloseAdminChat } from "../../../hooks/admin/Chat/useCloseAdminChat"
 
 const cx = classNames.bind(styles);
 
@@ -28,6 +30,7 @@ export default function MiniChatNode({ chatData, windowIndex, bubbleIndex }) {
   const scrollRef = useRef(null);
 
   const currentUser = useSelector((state) => state.user.user);
+  const isAdmin = currentUser?.role === "admin";
   // 1. Check trạng thái Online/Offline
   const onlineUsers = useSelector((state) => state.online);
   const isOnline = onlineUsers.includes(receiverId);
@@ -63,10 +66,12 @@ export default function MiniChatNode({ chatData, windowIndex, bubbleIndex }) {
   const isLastMessageMine =
     lastMessage &&
     String(lastMessage.senderId?._id || lastMessage.senderId) ===
-      String(currentUser?._id);
+    String(currentUser?._id);
   const defaultStatusId = isLastMessageMine ? lastMessage._id : null;
   const activeStatusId = clickedMsgId !== null ? clickedMsgId : defaultStatusId;
   const [isUnread, setIsUnread] = useState(true);
+  const typingConversations = useSelector((state) => state.chat.typingConversations);
+  const isTyping = typingConversations.includes(conversationId);
 
   const startRight = isWindowOpen ? 70 + (windowIndex + 1) * 350 : 20;
   // Lưu ý: Đã đổi 350 thành 340 (độ rộng 330px + 10px khoảng cách) để các cửa sổ khít hơn
@@ -76,7 +81,7 @@ export default function MiniChatNode({ chatData, windowIndex, bubbleIndex }) {
     if (
       lastMessage &&
       String(lastMessage.senderId?._id || lastMessage.senderId) ===
-        String(receiverId) &&
+      String(receiverId) &&
       lastMessage.status !== "read"
     ) {
       setIsUnread(true);
@@ -92,7 +97,7 @@ export default function MiniChatNode({ chatData, windowIndex, bubbleIndex }) {
       // Nếu tin nhắn cuối là của đối phương gửi tới
       if (
         String(lastMsg.senderId?._id || lastMsg.senderId) ===
-          String(receiverId) &&
+        String(receiverId) &&
         isUnread === true
       ) {
         setPreviewMsg(lastMsg.text);
@@ -136,10 +141,17 @@ export default function MiniChatNode({ chatData, windowIndex, bubbleIndex }) {
     });
   };
 
+  const { executeCloseChat } = useCloseAdminChat();
+
   const handleClose = (e) => {
     e.stopPropagation();
     dispatch(CloseMiniChat({ receiverId }));
   };
+
+  const handleCloseAdmin = (e) => {
+    handleClose(e);
+    executeCloseChat(conversationId);
+  }
 
   const toggleWindow = async (e) => {
     e.stopPropagation();
@@ -241,6 +253,15 @@ export default function MiniChatNode({ chatData, windowIndex, bubbleIndex }) {
               >
                 <X size={18} />
               </button>
+              {isAdmin && (
+                <button
+                  className={cx("iconBtn", "BtnAdminClose")}
+                  onClick={handleCloseAdmin}
+                  title="Kết thúc cuộc trò chuyện"
+                >
+                  <XCircle size={18} />
+                </button>
+              )}
             </div>
           </div>
 
@@ -321,12 +342,14 @@ export default function MiniChatNode({ chatData, windowIndex, bubbleIndex }) {
                 Chưa có tin nhắn nào
               </p>
             )}
+            {isTyping && <TypingIndicator activeReceiver={receiver} />}
           </div>
 
           <div className={cx("inputArea")}>
             <MessageInput
               receiverId={receiverId}
               conversationIdProp={conversationId}
+              isMiniChat={true}
             />
           </div>
         </div>

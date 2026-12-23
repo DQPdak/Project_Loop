@@ -14,7 +14,11 @@ import {
   BellOff,
   UserMinus,
   Flag,
+  Edit3,
+  Settings,
 } from "lucide-react";
+import { useSubmitReport } from "../../../hooks/useSubmitReport";
+import ReportUserModal from "../../../component/user/ReportUserModal/ReportUserModal";
 
 // Import các component chức năng
 import Removefriend from "../../../component/friends/removefriend/removefriend";
@@ -32,6 +36,8 @@ function ProfileActions({ friendData, currentUser, onModalClose }) {
   const [showRemoveModal, setShowRemoveModal] = useState(false);
   const menuRef = useRef(null); // Ref dùng để bắt sự kiện click ra ngoài menu
 
+  const isMe = friendData?._id === currentUser?._id;
+
   const blockStatus = useSelector((state) => state.chat.blockStatus) || {};
   const isChatDisabled =
     blockStatus.isBlockedByMe || blockStatus.isBlockedByThem;
@@ -47,8 +53,14 @@ function ProfileActions({ friendData, currentUser, onModalClose }) {
   const conversationId = existingConv ? existingConv._id : null;
   const isMuted = existingConv?.mutedBy?.includes(currentUser._id);
 
+  const {
+    modalState, reasonLabel, setReasonLabel, description, setDescription,
+    imagePreview, handleImageChange, // Thêm 2 trường này vào đây
+    isSubmitting, openReportModal, closeReportModal, handleReport
+  } = useSubmitReport();
+
   useEffect(() => {
-    if (friendData?._id) {
+    if (friendData?._id && !isMe) {
       checkBlockStatus(friendData._id)
         .then((res) => {
           if (res.success) {
@@ -63,7 +75,7 @@ function ProfileActions({ friendData, currentUser, onModalClose }) {
         })
         .catch((err) => console.error("Lỗi lấy trạng thái chặn:", err));
     }
-  }, [friendData?._id, dispatch]);
+  }, [friendData?._id, isMe, dispatch]);
 
   const handleOpenMiniChat = () => {
     if (isChatDisabled) return;
@@ -100,6 +112,44 @@ function ProfileActions({ friendData, currentUser, onModalClose }) {
     };
   }, [showMenu]);
 
+  const [isDropUp, setIsDropUp] = useState(false);
+
+  useEffect(() => {
+    // Chỉ tính toán khi menu được bấm mở (showMenu = true)
+    if (showMenu && menuRef.current) {
+      // Lấy tọa độ của menu-wrapper (nút More) so với màn hình
+      const rect = menuRef.current.getBoundingClientRect();
+
+      // Tính khoảng trống từ cạnh dưới của nút đến đáy màn hình
+      const spaceBelow = window.innerHeight - rect.bottom;
+
+      // Nếu không đủ 200px (khoảng chiều cao của menu) -> Hất lên trên
+      if (spaceBelow < 200) {
+        setIsDropUp(true);
+      } else {
+        setIsDropUp(false);
+      }
+    }
+  }, [showMenu]);
+
+
+  if (isMe) {
+    return (
+      <div className={cx("actions-section")}>
+        <button
+          className={cx("app-btn", "msg-btn")}
+          onClick={() => navigate("/edit-profile")}
+        >
+          <Edit3 size={20} />
+          <span>Chỉnh sửa thông tin</span>
+        </button>
+        <button className={cx("app-btn", "more-btn")} onClick={() => navigate("/settings")}>
+          <Settings size={20} />
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className={cx("actions-section")}>
       <button
@@ -122,7 +172,13 @@ function ProfileActions({ friendData, currentUser, onModalClose }) {
         </button>
 
         {showMenu && (
-          <div className={cx("dropdown-menu")}>
+          <div className={cx("dropdown-menu")} style={{
+            // Logic đổi chiều dựa trên isDropUp
+            top: isDropUp ? "auto" : "100%",
+            bottom: isDropUp ? "100%" : "auto",
+            marginTop: isDropUp ? "0" : "8px",
+            marginBottom: isDropUp ? "8px" : "0",
+          }}>
             {/* Chức năng: XÓA BẠN */}
             <button
               className={cx("menu-item")}
@@ -137,19 +193,30 @@ function ProfileActions({ friendData, currentUser, onModalClose }) {
 
             {/* Chức năng: CHẶN (Sử dụng lại BlockButton, type="out" để render dạng list) */}
             <div className={cx("menu-item")} onClick={() => setShowMenu(false)}>
-              <BlockButton targetUserId={friendData._id} type="out" onModalClose={onModalClose} onCloseMenu={(e) => setShowMenu(e)}/>
+              <BlockButton targetUserId={friendData._id} type="out" onModalClose={onModalClose} onCloseMenu={(e) => setShowMenu(e)} />
             </div>
 
             {/* Chức năng: BÁO CÁO */}
             <button
               className={cx("menu-item", "text-danger")}
-              onClick={() => {
-                setShowMenu(false);
-              }}
+              onClick={() => openReportModal(friendData)}
             >
               <Flag size={16} />
               <span>Báo cáo trang cá nhân</span>
             </button>
+            <ReportUserModal
+              isOpen={modalState.isOpen}
+              onClose={closeReportModal}
+              onConfirm={handleReport}
+              isSubmitting={isSubmitting}
+              targetUser={modalState.targetUser}
+              reasonLabel={reasonLabel}
+              setReasonLabel={setReasonLabel}
+              description={description}
+              setDescription={setDescription}
+              imagePreview={imagePreview}          // Bổ sung dòng này
+              handleImageChange={handleImageChange}  // Bổ sung dòng này
+            />
           </div>
         )}
       </div>

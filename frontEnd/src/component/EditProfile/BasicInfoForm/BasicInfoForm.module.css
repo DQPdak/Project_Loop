@@ -1,0 +1,154 @@
+.form-container {
+    background: #fff;
+    padding: 2rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 0.25rem 0.7rem rgba(0, 0, 0, 0.05);
+}
+
+.title {
+    font-size: 1.5rem;
+    color: #333;
+    margin-bottom: 1.5rem;
+    font-weight: 600;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1.5rem;
+}
+
+.form-label {
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #444;
+}
+
+.border-input {
+    border: 1px solid #ddd;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    transition: border-color 0.2s;
+}
+
+.border-input:focus-within {
+    border-color: #a259ff;
+}
+
+.custom-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: none;
+    outline: none;
+    font-size: 1rem;
+}
+
+.submit-btn {
+    width: 100%;
+    margin-top: 1rem;
+}
+
+/* Thêm đoạn này vào phần CSS hiện có của bạn */
+
+.images-container {
+    position: relative;
+    margin-bottom: 3.5rem;
+    /* Cần margin bottom vì avatar bị lồi xuống */
+}
+
+/* Ảnh bìa */
+.cover-wrapper {
+    width: 100%;
+    height: 160px;
+    background-color: #f0f2f5;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    position: relative;
+}
+
+.cover-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.change-cover-btn {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s;
+}
+
+.change-cover-btn:hover {
+    background: rgba(0, 0, 0, 0.8);
+}
+
+/* Ảnh đại diện */
+.avatar-wrapper {
+    position: absolute;
+    bottom: -35px;
+    left: 20px;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    border: 4px solid white;
+    background-color: white;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.avatar-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.change-avatar-btn {
+    position: absolute;
+    bottom: 0;
+    right: -5px;
+    background: #e4e6eb;
+    color: #333;
+    border-radius: 50%;
+    padding: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+    border: 2px solid white;
+}
+
+.change-avatar-btn:hover {
+    background: #d8dadf;
+}
+
+.hidden-input {
+    display: none;
+}
+
+/* Ẩn mũi tên lên xuống của input type="number" */
+.no-spinners::-webkit-outer-spin-button,
+.no-spinners::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.no-spinners {
+    -moz-appearance: textfield;
+}
+
+/* Thêm hiệu ứng khóa mờ (disabled) khi form đang submit */
+fieldset:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

@@ -1,33 +1,35 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-// trạng thái mặc định
+// Đọc dữ liệu từ localStorage ngay lúc khởi tạo store
+const savedData = JSON.parse(localStorage.getItem("userData"));
+
 const initialState = {
-  user: null, // chưa đăng nhập
-  token: null,
+  user: savedData?.user || null,
+  token: savedData?.token || null,
+  notificationSettings: null,
 };
 
-// tạo slide
 const userSlice = createSlice({
-  name: "user", // tên slide
+  name: "user",
   initialState,
-  //   chứa hàm thây đổi state
   reducers: {
     setUser: (state, action) => {
       state.user = action.payload.user;
       state.token = action.payload.token;
-
-      // ✅ lưu vào localStorage
-      // lưu thẳng payload, không bọc thêm 1 level "user"
       localStorage.setItem("userData", JSON.stringify(action.payload));
     },
-    //  trạng thái đăng xuất
     clearUser: (state) => {
       state.user = null;
       state.token = null;
       localStorage.removeItem("userData");
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+    },
+    setNotiSettings: (state, action) => {
+      state.notificationSettings = action.payload;
     },
   },
 });
 
-export const { setUser, clearUser } = userSlice.actions;
+export const { setUser, clearUser, setNotiSettings } = userSlice.actions;
 export default userSlice.reducer;
