@@ -1,13 +1,17 @@
-// src/socket.js
 import { io } from "socket.io-client";
 
-const socket = io("http://localhost:3001", {
-  transports: ["websocket"],
+// Lấy URL backend gốc (bỏ đuôi /api nếu dùng chung REACT_APP_API_URL)
+const SOCKET_URL =
+  process.env.REACT_APP_SOCKET_URL ||
+  (process.env.REACT_APP_API_URL
+    ? process.env.REACT_APP_API_URL.replace(/\/api\/?$/, "")
+    : "http://localhost:3001");
+
+const socket = io(SOCKET_URL, {
+  transports: ["websocket", "polling"], // thêm polling để ổn định hơn qua proxy cloud
 });
 
-// log trạng thái kết nối
-socket.on("connect", () => {});
-
+socket.on("connect", () => { });
 socket.on("connect_error", (err) => {
   console.error("❌ Socket error:", err.message);
 });

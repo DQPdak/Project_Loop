@@ -31,10 +31,15 @@ async function broadcastOnlineUsers() {
 }
 
 function initSocket(server) {
+  const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000")
+    .split(",")
+    .map((url) => url.trim());
+
   io = new Server(server, {
     cors: {
-      origin: "http://localhost:3000", // FE
+      origin: allowedOrigins,
       methods: ["GET", "POST"],
+      credentials: true,
     },
   });
 

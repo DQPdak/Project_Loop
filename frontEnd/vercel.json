@@ -1,0 +1,8 @@
+{
+    "rewrites": [
+        {
+            "source": "/((?!sw\\.js|manifest\\.json|robots\\.txt|favicon\\.ico|stickers/|static/).*)",
+            "destination": "/index.html"
+        }
+    ]
+}

@@ -29,7 +29,22 @@ const app = express();
 const startMonthlyCron = require("./utils/monthlyCron");
 
 // Middleware
-app.use(cors());
+// Thay app.use(cors());
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000")
+  .split(",")
+  .map((url) => url.trim());
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  })
+);
+
+// Route kiểm tra server sống (cho Render & UptimeRobot)
+app.get("/health", (req, res) => {
+  res.status(200).json({ ok: true });
+});
 app.use(express.json());
 
 // Tạo HTTP server từ Express
@@ -62,6 +77,6 @@ app.use("/api/session", SessionRoute);
 app.use("/api/notification", NotificationRoute);
 app.use("/api/admin", AdminRoute);
 app.use("/api/shop", ShopRoute);
-app.use("/api/emojis",EmojisRoute)
+app.use("/api/emojis", EmojisRoute)
 // Xuất io & onlineUsers để các controller (removeFriend, sendRequest, …) dùng
 module.exports = { getIO, getOnlineUsers };
