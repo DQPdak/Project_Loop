@@ -48,6 +48,7 @@ function MessageInput({ receiverId, conversationIdProp, isMiniChat = false }) {
 
   const isClosedAdminChat = activeConversation?.type === "admin_direct" && activeConversation?.status === "closed" && currentUser?.role !== "admin";
 
+
   const handleFocus = async () => {
     if (
       !activeConversationId ||
@@ -211,6 +212,16 @@ function MessageInput({ receiverId, conversationIdProp, isMiniChat = false }) {
 
   const { editorRef, insertTextAtcursor, getParsedText, clearEditor } =
     useRichTextEditor();
+  const focusEditor = () => {
+    if (!editorRef.current || isChatDisabled) return;
+    editorRef.current.focus();
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(editorRef.current);
+    range.collapse(false);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  };
 
   const handleTyping = () => {
     if (!receiverId || !activeConversationId) return;
@@ -245,6 +256,12 @@ function MessageInput({ receiverId, conversationIdProp, isMiniChat = false }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeConversationId]);
+
+  useEffect(() => {
+    if (!receiverId || isChatDisabled || isUploading) return;
+    focusEditor();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [targetConversationId, receiverId, isChatDisabled, isUploading]);
 
   const handleInputEvent = (e) => {
     if (editorRef.current) {
@@ -290,16 +307,7 @@ function MessageInput({ receiverId, conversationIdProp, isMiniChat = false }) {
           onImageSelect={(file, preview) => {
             setSelectedImage(file);
             setImagePreview(preview);
-
-            if (editorRef.current) {
-              editorRef.current.focus();
-              const selection = window.getSelection();
-              const range = document.createRange();
-              range.selectNodeContents(editorRef.current);
-              range.collapse(false);
-              selection.removeAllRanges();
-              selection.addRange(range);
-            }
+            focusEditor();
           }}
         />
 
@@ -328,7 +336,14 @@ function MessageInput({ receiverId, conversationIdProp, isMiniChat = false }) {
         )}
 
         {/* --- CHÍNH LÀ CHỖ NÀY: BỌC CẢ PREVIEW VÀ TEXT VÀO CHUNG 1 Ô --- */}
-        <div className={cx("inputWrapper")}>
+        <div
+          className={cx("inputWrapper")}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              focusEditor();
+            }
+          }}
+        >
           {imagePreview && (
             <div className={cx("image-preview-container")}>
               <img
@@ -369,6 +384,7 @@ function MessageInput({ receiverId, conversationIdProp, isMiniChat = false }) {
           type="submit"
           className={cx("sendBtn")}
           disabled={isUploading || isChatDisabled || isStarting}
+          onMouseDown={(e) => e.preventDefault()}
         >
           {isChatDisabled ? (
             <Ban size={22} color="#bcc0c4" />
