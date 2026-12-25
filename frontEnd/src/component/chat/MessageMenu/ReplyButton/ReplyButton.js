@@ -1,6 +1,5 @@
 import { useDispatch } from "react-redux";
 import { setReplyMessage } from "../../../../redux/chatSlice";
-import { Reply } from "lucide-react";
 
 const ReplyButton = ({ message, closeMenu }) => {
   const dispatch = useDispatch();
@@ -18,7 +17,7 @@ const ReplyButton = ({ message, closeMenu }) => {
 
   return (
     <button onClick={handleReply}>
-      <Reply size={16} /> Trả lời
+      Trả lời
     </button>
   );
 };
