@@ -28,20 +28,22 @@ const { getIO, getOnlineUsers } = require("./config/socker");
 const app = express();
 const startMonthlyCron = require("./utils/monthlyCron");
 
-// Middleware
-// Thay app.use(cors());
+// Lấy danh sách domain Frontend được phép gọi API (giống bên socker.js).
+// Hỗ trợ cả khi chạy local (fallback localhost:3000) và khi chạy thật (đọc CLIENT_URL).
 const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000")
   .split(",")
   .map((url) => url.trim());
-
+// Giới hạn CORS thay cho app.use(cors()) mở toàn bộ
 app.use(
   cors({
-    origin: allowedOrigins,
-    credentials: true,
+    origin: allowedOrigins, // Chỉ domain trong danh sách mới gọi được API
+    credentials: true, // Cho phép trình duyệt gửi kèm cookie / thông tin xác thực
   })
 );
 
-// Route kiểm tra server sống (cho Render & UptimeRobot)
+// Endpoint kiểm tra sức khỏe server (health check):
+// - Trả về HTTP 200 kèm { ok: true } để Render và UptimeRobot biết backend đang hoạt động.
+// - Không truy vấn MongoDB để phản hồi nhanh và nhẹ.
 app.get("/health", (req, res) => {
   res.status(200).json({ ok: true });
 });

@@ -96,8 +96,6 @@ function MyProfilePage() {
 
                 {/* Khung đăng bài mới (có thể giữ hoặc bỏ tùy bạn) */}
                 <CreatePost
-                    setMessage={() => { }}
-                    setSuccess={() => { }}
                     friendList={currentUser?.friends || []}
                 />
 

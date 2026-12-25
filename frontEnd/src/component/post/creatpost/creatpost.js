@@ -7,17 +7,19 @@ import classNames from "classnames/bind";
 import VisibilityCreatePost from "../visibilitycreatpost/visibilitycreatpost";
 import { setPosts } from "../../../redux/postSlice";
 import getpost from "../../../services/Post/getpost";
+import { useToast } from "../../../context/ToastContext";
 
 import Loading from "../../Loading/Loading";
 const cx = classNames.bind(styles);
 
-function CreatePost({ setMessage, setSuccess, friendList = [] }) {
+function CreatePost({ friendList = [] }) {
   const [image, setImage] = useState(null); // file ảnh
   const [preview, setPreview] = useState(null); // để preview ảnh
   const [loading, setLoading] = useState(false);
   const [content, setContent] = useState(""); // nội dung bài viết
 
   const dispatch = useDispatch();
+  const toast = useToast();
 
   const stateUser = useSelector((state) => state.user);
   const currentUser = stateUser?.user;
@@ -38,8 +40,7 @@ function CreatePost({ setMessage, setSuccess, friendList = [] }) {
   // submit
   const handleSubmit = async () => {
     if (!image || !content.trim()) {
-      setMessage("Vui lòng nhập nội dung và chọn ảnh!");
-      setSuccess(false);
+      toast.error("Vui lòng nhập nội dung và chọn ảnh!");
       return;
     }
 
@@ -62,9 +63,10 @@ function CreatePost({ setMessage, setSuccess, friendList = [] }) {
         if (postList && Array.isArray(postList.data)) {
           dispatch(setPosts(postList.data));
         }
+        toast.success(post.message);
+      } else {
+        toast.error(post.message);
       }
-      setMessage(post.message);
-      setSuccess(post.success);
 
       // reset sau khi đăng
       setImage(null);
@@ -73,8 +75,7 @@ function CreatePost({ setMessage, setSuccess, friendList = [] }) {
       setVisibility(currentUser?.defaultPostVisibility || "friends");
       setDenyList(currentUser?.defaultDenyList || []);
     } catch (error) {
-      setMessage(error.message);
-      setSuccess(false);
+      toast.error(error.message || "Có lỗi xảy ra khi đăng bài!");
     } finally {
       setLoading(false);
       setImage(null);
