@@ -31,15 +31,20 @@ async function broadcastOnlineUsers() {
 }
 
 function initSocket(server) {
+
+  // Đọc danh sách domain Frontend được phép từ biến môi trường CLIENT_URL trên Render.
+  // Nếu chưa cấu hình(khi chạy ở localhost), mặc định cho phép localhost:3000
+  // .Split(",") + .trim() giúp bạn điền nhiều domain cách nhau  bằng dấu phẩy
+  // ví dụ: "https://project-loop-lyart-kappa.vercel.app,http://localhost:3000"
   const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000")
     .split(",")
     .map((url) => url.trim());
 
   io = new Server(server, {
     cors: {
-      origin: allowedOrigins,
-      methods: ["GET", "POST"],
-      credentials: true,
+      origin: allowedOrigins, // Chỉ chấp nhận kết nối Socket từ domain FE trong danh sách cho phép
+      methods: ["GET", "POST"], // Các method HTTP mà handshake của Socket.IO sử dụng
+      credentials: true, // Cho phép gửi cookie/header xác thực khi kết nối
     },
   });
 
