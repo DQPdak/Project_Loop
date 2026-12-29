@@ -1,6 +1,9 @@
 const passport = require("../config/passport");
 const { buildOAuthErrorRedirect } = require("../utils/Auth/oauthRedirect");
 
+const OAUTH_BOT_UA_REGEX =
+    /facebookexternalhit|facebot|meta-externalagent|meta-externalfetcher|twitterbot|slackbot|discordbot|telegrambot|linkedinbot|whatsapp|googlebot|bingbot|duckduckbot/i;
+
 const startGoogleOAuth = passport.authenticate("google", {
     scope: ["profile", "email"],
     prompt: "select_account",
@@ -12,15 +15,27 @@ const startFacebookOAuth = passport.authenticate("facebook", {
     session: false,
 });
 
+function shouldIgnoreOAuthCallback(req) {
+    if (req.method === "HEAD") return true;
+
+    const userAgent = req.headers["user-agent"] || "";
+    if (OAUTH_BOT_UA_REGEX.test(userAgent)) return true;
+
+    const purpose = String(
+        req.headers["purpose"] || req.headers["sec-purpose"] || ""
+    ).toLowerCase();
+    if (purpose.includes("prefetch")) return true;
+
+    return false;
+}
+
 function handleOAuthCallback(provider) {
     return (req, res, next) => {
-        console.log(`[OAuth ${provider}] HIT`, {
-            time: new Date().toISOString(),
-            codePrefix: req.query.code?.slice(0, 12),
-            ua: req.headers["user-agent"],
-            purpose: req.headers["purpose"] || req.headers["sec-purpose"] || null,
-            referer: req.headers["referer"] || null,
-        });
+        // Chặn bot quét link (vd: facebookexternalhit) và prefetch làm mất mã code 1 lần
+        if (shouldIgnoreOAuthCallback(req)) {
+            return res.status(204).end();
+        }
+
         res.set("Cache-Control", "no-store");
 
         passport.authenticate(provider, { session: false }, (err, user, info) => {
