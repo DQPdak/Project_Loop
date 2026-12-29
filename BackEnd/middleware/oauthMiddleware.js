@@ -14,6 +14,15 @@ const startFacebookOAuth = passport.authenticate("facebook", {
 
 function handleOAuthCallback(provider) {
     return (req, res, next) => {
+        console.log(`[OAuth ${provider}] HIT`, {
+            time: new Date().toISOString(),
+            codePrefix: req.query.code?.slice(0, 12),
+            ua: req.headers["user-agent"],
+            purpose: req.headers["purpose"] || req.headers["sec-purpose"] || null,
+            referer: req.headers["referer"] || null,
+        });
+        res.set("Cache-Control", "no-store");
+
         passport.authenticate(provider, { session: false }, (err, user, info) => {
             if (err) {
                 console.error(`Lỗi xác thực ${provider}:`, err);
