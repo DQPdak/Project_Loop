@@ -13,6 +13,7 @@ import SettingsPage from "../pages/SettingsPage/SettingsPage";
 import PostPage from "../pages/PostPage/PostPage";
 import StickerPackDetailPage from "../pages/StickerPackDetailPage/StickerPackDetailPage";
 import AdminRoutes from "./AdminRoutes";
+import OAuthCallbackPage from "../pages/OAuthCallbackPage/OAuthCallbackPage";
 const routes = [
   {
     path: "/",
@@ -93,6 +94,11 @@ const routes = [
     path: "sticker-pack/:packId",
     Element: <StickerPackDetailPage />,
     isHeader: true,
+  },
+  {
+    path: "oauth-callback",
+    Element: <OAuthCallbackPage />,
+    isHeader: false,
   },
 ];
 

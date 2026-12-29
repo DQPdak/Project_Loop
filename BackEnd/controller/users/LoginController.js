@@ -68,6 +68,14 @@ exports.Login = async (req, res) => {
       });
     }
 
+    if (!user.password) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Tài khoản này được tạo bằng Google/Facebook. Vui lòng đăng nhập bằng Google/Facebook hoặc dùng Quên mật khẩu để tạo mật khẩu.",
+      });
+    }
+
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res

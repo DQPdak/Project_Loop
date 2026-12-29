@@ -35,7 +35,7 @@ function AuthRedirect() {
 
   useEffect(() => {
     const token = localStorage.getItem("token");
-    const publicRoutes = ["/", "/otp", "/forget-password", "/reset-password"];
+    const publicRoutes = ["/", "/otp", "/forget-password", "/reset-password", "/oauth-callback",];
     const isPublicRoute = publicRoutes.includes(location.pathname);
 
     const remainingMs = getTokenRemainingMs(token);

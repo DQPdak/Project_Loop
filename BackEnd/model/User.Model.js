@@ -16,6 +16,21 @@ const User = mongoose.Schema(
     password: {
       type: String,
     },
+    googleId: {
+      type: String,
+      unique: true,
+      sparse: true, // Cho phép nhiều user thường không có googleId
+    },
+    facebookId: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
+    authProvider: {
+      type: String,
+      enum: ["local", "google", "facebook"],
+      default: "local",
+    },
     otp: {
       type: String,
     },

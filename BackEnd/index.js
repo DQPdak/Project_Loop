@@ -26,7 +26,10 @@ const http = require("http"); // thêm http
 const { initSocket } = require("./config/socker"); // sửa đường dẫn nếu cần
 const { getIO, getOnlineUsers } = require("./config/socker");
 const app = express();
+app.set("trust proxy", 1);
 const startMonthlyCron = require("./utils/monthlyCron");
+const passport = require("./config/passport");
+const AuthRoute = require("./routes/Auth.Routes");
 
 // Lấy danh sách domain Frontend được phép gọi API (giống bên socker.js).
 // Hỗ trợ cả khi chạy local (fallback localhost:3000) và khi chạy thật (đọc CLIENT_URL).
@@ -48,7 +51,7 @@ app.get("/health", (req, res) => {
   res.status(200).json({ ok: true });
 });
 app.use(express.json());
-
+app.use(passport.initialize());
 // Tạo HTTP server từ Express
 const server = http.createServer(app);
 
@@ -80,5 +83,6 @@ app.use("/api/notification", NotificationRoute);
 app.use("/api/admin", AdminRoute);
 app.use("/api/shop", ShopRoute);
 app.use("/api/emojis", EmojisRoute)
+app.use("/auth", AuthRoute);
 // Xuất io & onlineUsers để các controller (removeFriend, sendRequest, …) dùng
 module.exports = { getIO, getOnlineUsers };
