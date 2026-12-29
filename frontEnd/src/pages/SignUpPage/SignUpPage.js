@@ -4,6 +4,8 @@ import styles from "./SignUpPage.module.css";
 import classNames from "classnames/bind";
 import logo from "../../img/logo.png";
 import FormLogin from "../../component/user/FormLogin/FormLogin";
+import { redirectToGoogleLogin } from "../../services/Auth/googleAuthService";
+import { redirectToFacebookLogin } from "../../services/Auth/facebookAuthService";
 const cx = classNames.bind(styles);
 
 function SignUpPage() {
@@ -25,7 +27,7 @@ function SignUpPage() {
         >
           {showformsignup ? "Đăng nhập" : "Đăng ký"}
         </button>
-        <button className={cx("app-btn", "google-btn")}>
+        <button className={cx("app-btn", "google-btn")} onClick={redirectToGoogleLogin}>
           <span>
             <svg
               enableBackground="new 0 0 128 128"
@@ -73,7 +75,7 @@ function SignUpPage() {
           </span>
           Google
         </button>
-        <button className={cx("app-btn", "facebook-btn")}>
+        <button className={cx("app-btn", "facebook-btn")} onClick={redirectToFacebookLogin}>
           <span>
             <svg
               xmlns="http://www.w3.org/2000/svg"

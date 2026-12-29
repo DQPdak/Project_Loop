@@ -19,7 +19,8 @@ window.fetch = async (...args) => {
   if (
     url.includes("/login") ||
     url.includes("/signup") ||
-    url.includes("/verify-otp")
+    url.includes("/verify-otp") ||
+    url.includes("/auth/exchange")
   ) {
     return response;
   }
