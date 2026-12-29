@@ -11,6 +11,7 @@ function createFacebookStrategy() {
             clientID: process.env.FACEBOOK_APP_ID,
             clientSecret: process.env.FACEBOOK_APP_SECRET,
             callbackURL: `${backendUrl}/auth/facebook/callback`,
+            graphAPIVersion: "v25.0",
             profileFields: ["id", "displayName", "emails", "photos"],
             enableProof: true,
         },
