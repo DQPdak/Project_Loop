@@ -26,8 +26,12 @@ const http = require("http"); // thêm http
 const { initSocket } = require("./config/socker"); // sửa đường dẫn nếu cần
 const { getIO, getOnlineUsers } = require("./config/socker");
 const app = express();
+// Render / Cloudflare Tunnel đứng làm reverse proxy trước Express.
+// Không có dòng này, req.headers["x-forwarded-for"] và req.protocol không được Express tin tưởng.
+app.set("trust proxy", 1);
 app.set("trust proxy", 1);
 const startMonthlyCron = require("./utils/monthlyCron");
+// Nạp Passport đã đăng ký 2 strategy (nếu quên require file này sẽ báo lỗi không tìm thấy strategy)
 const passport = require("./config/passport");
 const AuthRoute = require("./routes/Auth.Routes");
 
@@ -51,6 +55,7 @@ app.get("/health", (req, res) => {
   res.status(200).json({ ok: true });
 });
 app.use(express.json());
+// Gắn Passport vào vòng đời request của Express để route gọi được passport.authenticate(...)
 app.use(passport.initialize());
 // Tạo HTTP server từ Express
 const server = http.createServer(app);

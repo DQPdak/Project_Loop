@@ -10,6 +10,10 @@ const googleAuthController = require("../controller/auth/googleAuthController");
 const facebookAuthController = require("../controller/auth/facebookAuthController");
 const exchangeOAuthCodeController = require("../controller/auth/exchangeOAuthCodeController");
 
+// Tách 2 bước (GET /callback -> POST /exchange) để:
+// - Không lộ JWT 1 ngày lên thanh URL
+// - Nhận thêm deviceId từ trình duyệt để tạo UserSection đúng chuẩn hệ thống
+
 // Google OAuth
 router.get("/google", startGoogleOAuth);
 router.get(
@@ -26,7 +30,7 @@ router.get(
     facebookAuthController.facebookCallback
 );
 
-// Đổi ticket OAuth ngắn hạn + deviceId lấy JWT thật & tạo UserSession
+// Dùng POST (không dùng GET) vì gửi code + deviceId trong body sẽ không lưu vào server URL log / Referer
 router.post("/exchange", exchangeOAuthCodeController.exchangeOAuthCode);
 
 module.exports = router;
