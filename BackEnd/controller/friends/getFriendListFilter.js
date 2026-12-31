@@ -23,7 +23,7 @@ exports.getFriendListFilter = async (req, res) => {
     for (const conv of recentConversations) {
       // Tìm người kia (khác user hiện tại)
       const otherUser = conv.participants.find(
-        (p) => p._id.toString() !== userId.toString(),
+        (p) => p && p._id && p._id.toString() !== userId.toString(),
       );
 
       if (otherUser && !addedFriendIds.has(otherUser._id.toString())) {
@@ -50,6 +50,7 @@ exports.getFriendListFilter = async (req, res) => {
         const recentFriends = [...currentUser.friends].reverse();
 
         for (const friend of recentFriends) {
+          if (!friend || !friend._id) continue;
           // Chỉ thêm vào nếu người này chưa có trong danh sách chat ở trên
           if (!addedFriendIds.has(friend._id.toString())) {
             filterList.push({

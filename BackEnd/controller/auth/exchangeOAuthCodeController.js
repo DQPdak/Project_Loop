@@ -7,6 +7,7 @@ const { completeTaskForUser } = require("../../utils/streakHelper");
 const generateOTP = require("../../utils/generateOTP");
 const sendEmail = require("../../utils/sendEmail");
 
+// Hàm xử lý dữ liệu truyển về từ OAuth và lưu vào data như đăng nhập thường
 exports.exchangeOAuthCode = async (req, res) => {
     try {
         const { code, deviceId } = req.body;
@@ -35,6 +36,7 @@ exports.exchangeOAuthCode = async (req, res) => {
             });
         }
 
+        // Không loại bỏ mật khẩu để FE biết được rằng tài khoản này thuộc kiểu đăng nhập nào mà lựa chọn cách xử lý cho phù hợp
         const user = await UserModel.findById(decoded.id)
             .select("-otp -otptype -otpExpires")
             .populate("friends", "name avatar")
@@ -46,14 +48,16 @@ exports.exchangeOAuthCode = async (req, res) => {
                 message: "Không tìm thấy người dùng",
             });
         }
-
+        // Phải chuyển sang plain object (toObject) mới delete được field của Mongoose Document.
+        // Xóa sạch password hash và OTP trước khi trả về để tuyệt đối không lộ dữ liệu nhạy cảm xuống localStorage!
         const userObj = user.toObject();
         delete userObj.password;
         delete userObj.otp;
         delete userObj.otptype;
         delete userObj.otpExpires;
 
-        // Kiểm tra vô hiệu hóa & bị khóa (tái sử dụng util giống Login thường)
+        // Phải kiểm tra khóa/vô hiệu hóa ở đây (không thể bỏ qua khi login bằng GG/FB),
+        // nếu không người bị ban có thể lách luật đăng nhập bằng Google/Facebook!
         const loginCheck = await checkUserLoginAllowed(user);
         if (!loginCheck.allowed) {
             return res.status(loginCheck.status).json(loginCheck.payload);
@@ -86,7 +90,7 @@ exports.exchangeOAuthCode = async (req, res) => {
                 message: "Mã bảo mật đã được gửi đến email của bạn.",
             });
         }
-
+        // Gắn deviceId vào trong JWT để middleware Authorization.js đối chiếu đúng phiên thiết bị này có bị thu hồi không
         const token = jwt.sign(
             { id: user._id, role: user.role, deviceId },
             process.env.JWT_SECRET,

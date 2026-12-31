@@ -13,6 +13,7 @@ const REASON_MAP = {
  * Trả về { allowed: true } hoặc { allowed: false, status, payload }.
  */
 async function checkUserLoginAllowed(user) {
+  // Kiểm tra vô hiệu hóa trước: tài khoản đã xóa mềm không được cấp JWT mới
   if (user.isdelete) {
     return {
       allowed: false,
@@ -21,15 +22,16 @@ async function checkUserLoginAllowed(user) {
         success: false,
         isDeactivated: true,
         email: user.email,
+        // Báo thêm hasPassword để FE biết user này có thể khôi phục bằng mật khẩu cũ hay chỉ có OAuth
         hasPassword: Boolean(user.password),
         message:
           "Tài khoản của bạn đã bị vô hiệu hóa. Bạn có muốn khôi phục lại không?",
       },
     };
   }
-
+  // Kiểm tra hình phạt đang hiệu lực trong bảng UserPenalty
   const penalty = await UserPenalty.findOne({ user: user._id });
-
+  // Chỉ chặn nếu bị khóa vĩnh viễn HOẶC thời hạn khóa chưa trôi qua (đã hết hạn thì tự cho đăng nhập lại)
   if (penalty && penalty.penaltyLevel > 0) {
     const now = new Date();
     if (
