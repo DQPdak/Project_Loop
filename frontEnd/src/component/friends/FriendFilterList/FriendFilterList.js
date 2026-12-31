@@ -15,36 +15,64 @@ function FriendFilterList() {
   const [loading, setLoading] = useState(false);
 
   // Lấy thông tin user và danh sách bạn bè đã filter từ Redux
-  const stateUser = useSelector((state) => state.user);
-  const currentUser = stateUser?.user;
+  const currentUserId = useSelector((state) => state.user?.user?._id);
   const filteredFriends = useSelector((state) => state.friend.filteredFriends);
+  const filteredFriendsLoadedFor = useSelector(
+    (state) => state.friend.filteredFriendsLoadedFor,
+  );
 
   const conversations = useSelector((state) => state.chat.ConversationList);
+  const safeFriends = Array.isArray(filteredFriends) ? filteredFriends : [];
 
   useEffect(() => {
+    if (!currentUserId || filteredFriendsLoadedFor === currentUserId) return;
+
+    let isCancelled = false;
+
     const fetchFilteredFriends = async () => {
-      // Logic quan trọng: Chỉ gọi API nếu mảng trong Redux đang rỗng
-      if (
-        currentUser?._id &&
-        (!filteredFriends || filteredFriends.length === 0)
-      ) {
-        setLoading(true);
-        try {
-          const res = await getFriendListFilter(currentUser._id);
-          if (res.success) {
-            // Đẩy dữ liệu vào Redux. (Lưu ý: Tùy theo cấu trúc trả về của API mà bạn truyền res.data hoặc res.friends nhé)
-            dispatch(setFilteredFriends(res.data));
-          }
-        } catch (error) {
-          console.error("Lỗi khi tải danh sách người liên hệ:", error);
-        } finally {
+      setLoading(true);
+      try {
+        const res = await getFriendListFilter(currentUserId);
+        if (isCancelled) return;
+
+        if (res?.success) {
+          dispatch(
+            setFilteredFriends({
+              userId: currentUserId,
+              list: Array.isArray(res.data) ? res.data : [],
+            }),
+          );
+        } else {
+          dispatch(
+            setFilteredFriends({
+              userId: currentUserId,
+              list: [],
+            }),
+          );
+        }
+      } catch (error) {
+        console.error("Lỗi khi tải danh sách người liên hệ:", error);
+        if (!isCancelled) {
+          dispatch(
+            setFilteredFriends({
+              userId: currentUserId,
+              list: [],
+            }),
+          );
+        }
+      } finally {
+        if (!isCancelled) {
           setLoading(false);
         }
       }
     };
 
     fetchFilteredFriends();
-  }, [currentUser, filteredFriends, dispatch]);
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [currentUserId, filteredFriendsLoadedFor, dispatch]);
 
   const handleClick = (friend) => {
     const existingConv = conversations?.find((conv) =>
@@ -75,7 +103,7 @@ function FriendFilterList() {
 
       {loading && <Loading size="small" />}
 
-      {!loading && filteredFriends && filteredFriends.length > 0 && (
+      {!loading && safeFriends.length > 0 && (
         <div className={cx("friend-list-wrapper")}>
           {filteredFriends.map((friend) => (
             <UserListItem
@@ -89,7 +117,7 @@ function FriendFilterList() {
         </div>
       )}
 
-      {!loading && (!filteredFriends || filteredFriends.length === 0) && (
+      {!loading && safeFriends.length === 0 && (
         <p className={cx("text-gray-500 text-sm mt-2")}>Không có gợi ý nào.</p>
       )}
     </div>

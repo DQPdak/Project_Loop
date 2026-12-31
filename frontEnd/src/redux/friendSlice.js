@@ -3,6 +3,7 @@ import { createSlice } from "@reduxjs/toolkit";
 const initialState = {
   friends: [],
   filteredFriends: [],
+  filteredFriendsLoadedFor: null,
   friendRequests: [],
   sentRequests: [],
   loading: false,
@@ -75,7 +76,7 @@ const friendSlice = createSlice({
     removeFriend: (state, action) => {
       const friendId = action.payload; // id người vừa xóa mình
       state.friends = state.friends.filter((f) => f._id !== friendId);
-      state.filteredFriends = state.filteredFriends.filter((f) => f._id !== friendId);
+      state.filteredFriends = (state.filteredFriends || []).filter((f) => f._id !== friendId);
     },
 
     // Khi BẠN tự bấm gửi lời mời kết bạn từ thanh tìm kiếm
@@ -93,11 +94,25 @@ const friendSlice = createSlice({
     },
 
     setFilteredFriends: (state, action) => {
-      state.filteredFriends = action.payload;
+      // Hỗ trợ payload dạng { userId, list } hoặc mảng cũ
+      if (action.payload && !Array.isArray(action.payload) && "list" in action.payload) {
+        state.filteredFriends = Array.isArray(action.payload.list)
+          ? action.payload.list
+          : [];
+        state.filteredFriendsLoadedFor = action.payload.userId ?? null;
+      } else {
+        state.filteredFriends = Array.isArray(action.payload)
+          ? action.payload
+          : [];
+      }
     },
-
     updateChatInFilteredFriends: (state, action) => {
       const { friendId, conversationId } = action.payload;
+
+      if (!Array.isArray(state.filteredFriends)) {
+        state.filteredFriends = [];
+        return;
+      }
 
       // Tìm vị trí của người bạn đó trong danh sách Cột 3 hiện tại
       const index = state.filteredFriends.findIndex((f) => f._id === friendId);
